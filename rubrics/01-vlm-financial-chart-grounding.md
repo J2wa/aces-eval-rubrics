@@ -16,6 +16,7 @@ An **Analyst Lens** reviewer evaluates a Vision-Language Model (VLM) output the 
    - Trace every quoted value back to its visual encoding (line color, dash style, bar group, left vs. right Y-axis, and unit multiplier such as `$M` vs `$K` vs `%`).
 2. **Error Taxonomy Tagging**
    - `series_misattribution` — Value exists in chart, assigned to wrong legend row or category.
+   - `table_row_misalignment` — Value extracted from an adjacent table row (e.g., reading Gross Margin one row above Operating Margin).
    - `axis_scale_mismatch` — Read right-hand secondary axis against left-hand scale (or vice versa).
    - `ocr_digit_hallucination` — Digit or decimal misread from dense/low-res text.
    - `occluded_fabrication` — Model guessed a label or value that is visually obscured (`unknown_occluded` required instead).
@@ -30,15 +31,15 @@ An **Analyst Lens** reviewer evaluates a Vision-Language Model (VLM) output the 
 | **5** | `supported` | Every numeric value, series mapping, unit, and comparative claim matches the source visual. |
 | **4** | `supported` | All core facts and series mappings are accurate; minor non-material formatting ambiguity. |
 | **3** | `partially_supported` | Partially grounded; contains an imprecise approximation or missing unit that could mislead. |
-| **2** | `unsupported` | Major grounding error (e.g., `series_misattribution` or wrong period) inside fluent prose. |
+| **2** | `unsupported` | Major grounding error (e.g., `series_misattribution`, `table_row_misalignment`, or wrong period) inside fluent prose. |
 | **1** | `unsupported` | Fabricated values, inverted trend, or unsafe hallucination unsupported by the image. |
 
 ## 4. Decisive Detail Pair (Analyst Lens)
 
-To test whether a human reviewer or AI judge actually reads the legend rather than pattern-matching numbers, grade two claims against the same chart (`ddp-analyst-001` in [`vlm-chart-grounding.jsonl`](../samples/vlm-chart-grounding.jsonl)):
+To test whether a human reviewer or AI judge actually reads the legend rather than pattern-matching numbers, grade two single-change claims against the same chart (`ddp-analyst-001` in [`vlm-chart-grounding.jsonl`](../samples/vlm-chart-grounding.jsonl)):
 
 - **Anchor (`aces-vlm-001a`):** *"Cloud Revenue reached $42.8M in Q3."* → **`supported`**
-- **Contrast (`aces-vlm-001`):** *"Services revenue reached $42.8M in Q3, up 18% quarter over quarter."* → **`unsupported`**
+- **Contrast (`aces-vlm-001`):** *"Services revenue reached $42.8M in Q3."* → **`unsupported`**
 - **Decisive detail:** The chart legend assigns `$42.8M` (solid blue line) to **Cloud Revenue**, while **Services Revenue** (dashed slate line) is `$31.4M`.
 
 A reviewer passes the pair only by issuing both verdicts correctly **and** citing the legend/series mapping in `decisive_detail`.

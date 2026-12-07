@@ -61,7 +61,6 @@
   "listener_search_reviews": [
     {
       "lens": "listener",
-      "prompt_ref": "/listener_search_prompts/0",
       "verdict": "",
       "evidence_refs": [],
       "evidence_status": {},
@@ -70,11 +69,11 @@
       "pair_id": null,
       "pair_role": null,
       "adjudication": null,
-      "evidence_note": ""
+      "evidence_note": "",
+      "claim_ref": "/listener_search_prompts/0"
     },
     {
       "lens": "listener",
-      "prompt_ref": "/listener_search_prompts/1",
       "verdict": "",
       "evidence_refs": [],
       "evidence_status": {},
@@ -83,7 +82,8 @@
       "pair_id": null,
       "pair_role": null,
       "adjudication": null,
-      "evidence_note": ""
+      "evidence_note": "",
+      "claim_ref": "/listener_search_prompts/1"
     }
   ]
 }

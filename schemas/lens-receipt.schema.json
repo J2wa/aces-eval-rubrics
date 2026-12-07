@@ -29,9 +29,21 @@
       "description": "Domain-expert Lens under which the verdict was issued."
     },
     "claim_ref": {
-      "type": "string",
-      "minLength": 1,
-      "description": "JSON Pointer (leading '/') or named reference to the prompt, model claim, or target span being evaluated."
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ],
+      "description": "JSON Pointer (leading '/') or array of JSON Pointers to the prompt, model claim, or multi-step target span being evaluated."
     },
     "verdict": {
       "type": "string",
@@ -75,6 +87,70 @@
         "null"
       ],
       "description": "Description of what is missing or contradicted; null when verdict is supported."
+    },
+    "required_cues": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      },
+      "description": "Optional list of required literal cues or OR-alias groups expected inside decisive_detail when scoring Decisive Detail Pairs."
+    },
+    "evidence_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional reviewer note elaborating on cues or gaps."
+    },
+    "source_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional SHA-256 or content digest anchoring the evaluated artifact."
+    },
+    "source_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional identifier or version of the underlying artifact or transcript."
+    },
+    "span_anchors": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      },
+      "description": "Optional structured media/document span anchors (e.g., frame ranges, audio [t0, t1], bbox coordinates) paired to evidence_refs."
     },
     "pair_id": {
       "type": [

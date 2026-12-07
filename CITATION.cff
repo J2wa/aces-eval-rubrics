@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use the ACES Lens Method rubrics, schemas, sample datasets, or scorer, please cite this repository."
+title: "The ACES Lens Method: Domain-Expert Evaluation Rubrics, Lens Receipts, and Decisive Detail Pairs"
+type: software
+version: 1.2.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/J2wa/aces-eval-rubrics"
+url: "https://acesintelligence.xyz/lens-method"
+authors:
+  - name: "ACES Intelligence"
+keywords:
+  - llm-evaluation
+  - multimodal-evaluation
+  - domain-rubrics
+  - contrast-sets
+  - lens-receipts
+  - taglish
+  - human-in-the-loop

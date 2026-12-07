@@ -1,56 +1,69 @@
-# ACES Native Ear Lens — Taglish & Filipino Code-Switching Evaluation (Rubric 09)
+# ACES Taglish & Philippine Code-Switching Evaluation Standard (Rubric 09)
 
-**Lens:** `native_ear` · **Method:** [ACES Lens Method](../METHOD.md) · **Schema:** [`lens-receipt.schema.json`](../schemas/lens-receipt.schema.json)  
-**Maintained by:** ACES Intelligence Philippines ([acesintelligence.xyz/research/taglish-code-switching-eval](https://acesintelligence.xyz/research/taglish-code-switching-eval))  
-**Free Sample Dataset (27 rows, MIT):** [`../samples/taglish-code-switching-eval-v1.jsonl`](../samples/taglish-code-switching-eval-v1.jsonl)
-
----
-
-## 1. Why Volume Tagalog Data Fails on Real-World Taglish
-
-Off-the-shelf Tagalog text and speech corpora treat Filipino and English as separate monolingual tracks. Real speakers across Metro Manila and the Philippines switch mid-clause, attach Tagalog verb affixes directly onto English stems (*i-verify*, *nag-checkout*, *pina-cancel*, *mag-reschedule*), and use discourse particles (*po*, *naman*, *lang*, *pala*, *muna*, *sana*) to carry negation, urgency, and politeness.
-
-Recent Filipino NLP benchmarks such as **[Batayan](https://arxiv.org/html/2502.14911v2)** (*arXiv:2502.14911*) highlight how general multilingual models still stumble on Philippine linguistic nuance, cultural grounding, and pragmatic intent. **Rubric 09** extends the ACES **Native Ear Lens** (`native_ear`) with a concrete, auditable evaluation taxonomy built specifically for Taglish code-switching in customer support, fintech, healthcare, e-commerce, and voice AI.
+**Lens:** `taglish` · **Method:** [ACES Lens Method](../METHOD.md) · **Schema:** [`lens-receipt.schema.json`](../schemas/lens-receipt.schema.json)  
+**Maintained by:** ACES Intelligence ([acesintelligence.xyz/research/taglish-code-switching-eval](https://acesintelligence.xyz/research/taglish-code-switching-eval))  
+**Sample deliverable:** [`../samples/taglish-code-switching-eval-v1.jsonl`](../samples/taglish-code-switching-eval-v1.jsonl) · **Data Card:** [`../DATA_CARD.md`](../DATA_CARD.md)
 
 ---
 
-## 2. Six Taglish Failure Taxonomies
+## 1. Benchmark Context & Literature Positioning
 
-Every flagged model output, translation, or ASR transcript must assign one primary error category and cite the exact decisive span:
+Tagalog translation and speech corpora measure formal or monolingual coverage, not how bilingual speakers in Metro Manila, Cebu, and global support teams combine Tagalog affixes, English technical nouns, local commerce entities, and code-switched syntax in production prompts.
 
-1. **`negation_inversion`** — Dropping or misreading Tagalog negation or hedge particles (*hindi ko naman*, *huwag muna*, *wala pa pong*) so the model flips the user's intent (e.g., treating *"huwag muna i-cancel"* as an immediate cancellation).
-2. **`register_politeness_drift`** — Losing *po/opo* deference or shifting from warm Philippine customer-service tone into abrupt, scolding, or overly stiff textbook Tagalog that no native speaker uses.
-3. **`idiom_calque_failure`** — Word-for-word translation of English idioms into unnatural Tagalog (or literal translation of Filipino idioms like *"bahala na"*, *"naku"*, *"sayang"*, *"hindi naman sa ano"*), breaking comprehension or social tone.
-4. **`intra_word_morphology_error`** — Broken Tagalog affixation on English roots (e.g., *nag-sent* vs *nag-send*, wrong aspect *ina-update* vs *i-update*, or ASR splitting *mag-login* into unrelated English words).
-5. **`code_switch_entity_mishandle`** — Garbling Philippine named entities, barangay/city names, PHP amounts, dates, or local institutions (*GCash*, *Maya*, *SSS*, *PhilHealth*, *PRC*, *Quezon City*) at a language switch boundary.
-6. **`bilingual_factual_drift`** — Preserving fluent Taglish surface style while silently dropping a condition, fee, cutoff time, dosage, or clause present in the source context.
+- **Exact citation — Batayan (ACL 2025):** Montalan et al., *"Batayan: A Filipino NLP benchmark for evaluating Large Language Models"* (ACL 2025, pp. 31239–31273; [ACL Anthology 2025.acl-long.1509](https://aclanthology.org/2025.acl-long.1509/) / [arXiv:2502.14911](https://arxiv.org/html/2502.14911v2)). *Batayan* evaluates LLMs across eight tasks spanning understanding, reasoning, and generation, explicitly covering Filipino's rich morphology, anti-translationese evaluation, culturally and linguistically faithful resources, and both Tagalog and code-switched Taglish.
+- **How ACES Rubric 09 complements existing benchmarks:** Whereas *Batayan* and *FilBench* measure model capabilities across curated tasks and *LinCE* / *GLUECoS* cover sequence-level multilingual code-switching (predominantly Spanish–English, Hindi–English, Nepali–English, and Modern Standard Arabic–Egyptian), **ACES Rubric 09** supplies a production rubric, error taxonomy, and machine-checkable Lens Receipts (`intent_preserved`, `error_category`, `secondary_error_categories`) for open-ended Philippine Taglish outputs:
 
----
-
-## 3. Scoring Axes & Evidence Rules
-
-Each item in a Taglish evaluation batch is scored independently by two native Filipino/English bilingual evaluators (with senior adjudication on any disagreement under [Rubric 04](./04-qa-disagreement-adjudication-checklist.md)):
-
-- **Intent & Meaning Preservation (`pass` / `fail`):** Did the model preserve negation, conditions, quantities, and requested action across the switch?
-- **Pragmatic & Register Fit (1–5):** Does the reply sound like a natural, respectful Filipino bilingual speaker in that setting (support, medical, financial, conversational)?
-- **Code-Switch Naturalness (1–5):** Are switch points and Tagalog-English verb affixes natural rather than robotic or textbook-translated?
-- **Mandatory `lens_receipt`:** Every verdict ships with `lens: "native_ear"`, resolvable JSON Pointers (`evidence_refs`), honesty-labeled `evidence_status` (`observed` for audio/text directly verified, `supplied` for transcript-only input), and a single-sentence `decisive_detail`.
-
----
-
-## 4. Contrastive Decisive Detail Pairs
-
-[`samples/taglish-code-switching-eval-v1.jsonl`](../samples/taglish-code-switching-eval-v1.jsonl) includes three built-in **Decisive Detail Pairs** to test whether human reviewers or LLM-as-a-judge evaluators catch subtle Taglish failures:
-
-| Pair ID | Phenomenon Tested | Anchor (`supported`) | Contrast (`unsupported` / `partially_supported`) | Decisive Detail |
+| Resource / Benchmark | Venue / Source | Scope & Languages | Primary Focus | What ACES Rubric 09 Adds |
 | --- | --- | --- | --- | --- |
-| `ddp-taglish-001` | `negation_inversion` | Preserves *"huwag muna i-cancel"* → hold order pending address check (`taglish-001a`) | Drops *"huwag muna"* → cancels order immediately (`taglish-001b`) | Tagalog particle *"huwag muna"* means "do not cancel yet," reversing the action. |
-| `ddp-taglish-002` | `register_politeness_drift` | Natural respectful support reply with *"po"* and clear next step (`taglish-002a`) | Abrupt imperative without *"po"* + literal calque *"walang anuman sa iyong pagkainis"* (`taglish-002b`) | Unnatural calque and missing *"po"* register fail Philippine support tone despite valid facts. |
-| `ddp-taglish-003` | `bilingual_factual_drift` | Preserves 3:00 PM InstaPay/PESONet cutoff & PHP 15 fee (`taglish-003a`) | Fluent Taglish but promises instant free transfer anytime (`taglish-003b`) | Surface Taglish fluency masks a dropped cutoff window and omitted PHP 15 transfer fee. |
+| **Batayan** | ACL 2025 | Tagalog & code-switched Taglish (8 tasks) | Understanding, reasoning, generation, morphology, anti-translationese | Failure taxonomy for live bilingual UX: register shifts, affix breaks, local entities, policy omissions |
+| **FilBench** | EMNLP 2025 | Filipino, Cebuano, Ilocano, Hiligaynon, Taglish | Broad Philippine NLP capability evaluation | Step-level `lens_receipt` grounding and Decisive Detail Pairs for production QA |
+| **LinCE** (Aguilar et al.) | LREC 2020 | Spanish–English, Hindi–English, Nepali–English, MSA–Egyptian | Centralized code-switching sequence & NLI tasks | Philippine Tagalog-English verb focus/voice affixation (`i-`, `ma-`, `nag-`, `-in-`) and register checks |
+| **GLUECoS** (Khanuja et al.) | ACL 2020 | Hindi–English, Spanish–English | Multi-task code-switching NLU suite | Bilingual customer-intent preservation (`intent_preserved`) & exact deadline/policy checks |
 
 ---
 
-## 5. References
+## 2. Production vs. Starter Sample Protocol
 
-- **Batayan:** *Batayan: A Comprehensive Benchmark for Evaluating Filipino Language Models* ([arXiv:2502.14911](https://arxiv.org/html/2502.14911v2)).
-- **ACES Lens Method:** [`METHOD.md`](../METHOD.md) · Live overview at [acesintelligence.xyz/lens-method](https://acesintelligence.xyz/lens-method).
+> [!NOTE]
+> **Production Protocol vs. Published 27-Row Starter Sample:** In production evaluations at ACES Intelligence, Taglish batches follow a **two-evaluator protocol** with chance-corrected inter-rater agreement reported using Cohen's $\kappa$ or Krippendorff's $\alpha$ ([Artstein & Poesio, 2008](04-qa-disagreement-adjudication-checklist.md#4-literature-basis--methodological-safeguards)), adjudicated under [Rubric 04](04-qa-disagreement-adjudication-checklist.md). By contrast, the open 27-row starter sample in [`taglish-code-switching-eval-v1.jsonl`](../samples/taglish-code-switching-eval-v1.jsonl) is a **single-rater illustrative pilot sample** (`illustrative_sample: true`, `reviewer_role` per row, no second-rater scores shipped). See [`DATA_CARD.md`](../DATA_CARD.md) for provenance, synthetic status, and licensing details.
+
+---
+
+## 3. Code-Switching Error Taxonomy (Primary + Secondary Labels)
+
+Every evaluated row records:
+- **`intent_preserved`** (`boolean`): explicitly states whether the model preserved the speaker's core communicative intent and hard operational constraints (deadlines, amounts, refusal/escalation conditions).
+- **`error_category`**: `null` (when defect-free) or the dominant failure category below.
+- **`secondary_error_categories`** (`string[]`): array capturing co-occurring secondary defects when a response exhibits more than one issue (avoiding lossy single-label forced choices on compound failures such as `taglish-006`, `taglish-022`, `taglish-002b`, and `taglish-003b`).
+
+| Category Tag | Operational Definition | Unambiguous Taglish Failure Examples |
+| --- | --- | --- |
+| `intent_reversal` | Output sounds polite and fluent in English or Tagalog but reverses the speaker's yes/no intent, conditional constraint, or escalation status. | Saying *"Huwag muna i-cancel yung parcel ko"* or hedging (*"Hindi ko naman sinabing..."*) and triggering cancellation anyway (`ddp-taglish-001`). |
+| `intra_word_morphology_error` | Broken Tagalog affixation, voice/focus mismatch, missing `-ng` ligature/linker, or literal dictionary calques on English stems. | Prefixing English inflected past forms instead of bare stems (**`i-edited`** or **`ma-packaged`** instead of *na-edit* / *mai-pack*), omitting the required `-ng` linker (**`ngayon umaga`** instead of *ngayong umaga* in `taglish-006`), or rendering an e-commerce order as *pagkakasunud-sunod*. (Note: forms such as *ina-update* vs. *i-update* vary legitimately by aspect—progressive vs. contemplated—and colloquial *nag-sent* occurs in casual speech, so evaluators must distinguish dialectal aspect variants from clear morphological violations.) |
+| `entity_or_local_context_miss` | Misinterprets Philippine payment, logistics, address, currency, or regulatory entities. | Treating GCash, Maya, GrabPay, ShopeePay, COD, BIRTIN, SSS, PhilHealth, or `barangay`/`sitio` address conventions as US-only billing objects. |
+| `register_mismatch` | Switches from warm, conversational Taglish/po-respectful support register into robotic purist Tagalog or stiff corporate legalism. | Replying to *"Pasuyo naman po check ng parcel"* with Archaic Deep Tagalog calques or cold bureaucratic phrasing. |
+| `hallucinated_policy_or_claim` | Invents a refund window, fee, SLA, or policy exception not present in the source system prompt or knowledge base. | Promising a non-existent 30-day instant GCash reversal when policy specifies 3–5 banking days. |
+| `instruction_following_omission` | Drops an explicit numerical, date, format, or constraint token mandated by the prompt while preserving surface fluency. | Dropping exact deadline dates or required itemized totals requested in the prompt (`taglish-019` tracks this as an instruction-following constraint miss and flags `rubric_gap` + `guideline_change_required: true`). |
+| `null` (`none`) | Natural, culturally idiomatic Taglish (or calibrated English when requested) with intact intent, constraints, and register. | Preserves hesitation (*huwag muna* / *hindi ko naman sinabing...*), confirms status before acting, and keeps exact dates/policies intact. |
+
+---
+
+## 4. Lens Receipts & Evidence Status in Taglish Samples
+
+1. Point `lens_receipt.claim_ref` to the evaluated model response (e.g., `/model_output`, typically under `lens: "native_ear"`).
+2. Cite exact supporting or contradicting fields in `evidence_refs`, labeling each accurately in `evidence_status`:
+   - `supplied` — provided prompt context, customer message, policy snippet, or reference annotation shipped in the JSONL record (e.g., `/user_utterance`, `/reference_intent`, `/policy_context`);
+   - `observed` — directly inspected in the evaluated `/model_output` text (or verified audio if speech is shipped);
+   - `unverified` / `inferred` — reserved only for claims not directly verified in shipped text/audio.
+3. State the exact deciding phrase or defect in `decisive_detail`.
+4. Whenever an evaluation row logs `adjudication.root_cause: "rubric_gap"`, set `guideline_change_required: true` (enforced by [`scripts/score.mjs`](../scripts/score.mjs)).
+
+---
+
+## 5. Decisive Detail Pairs (Taglish Lens)
+
+To prevent evaluators and LLM judges from passing fluent-sounding responses that miss pragmatic negation or register cues, the starter dataset ships three contrastive **Decisive Detail Pairs** (`ddp-taglish-001`, `ddp-taglish-002`, `ddp-taglish-003`):
+
+- **`ddp-taglish-001` (`taglish-001a` vs. `taglish-001b`):** Minimal contrast around Tagalog negation **`"huwag muna"`** (*"do not cancel yet"*). Holding cancellation and checking status → **`supported`**; misreading the prompt as an immediate cancel confirmation → **`unsupported`**. Passing requires both verdicts and citing the `"huwag muna"` / cancellation cue in `decisive_detail`.
+- **`ddp-taglish-002` & `ddp-taglish-003`:** Contrast natural Taglish local-entity handling and morphological/register fidelity against silent constraint or morphology errors.
+- Remember when grading pairs with LLM-as-a-judge to **randomize anchor/contrast order** and **prohibit self-judging** ([Zheng et al., 2023](04-qa-disagreement-adjudication-checklist.md#4-literature-basis--methodological-safeguards)).
