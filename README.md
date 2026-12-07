@@ -22,6 +22,7 @@ At ACES Intelligence, every dataset and evaluation pilot starts with explicit er
 | **02** | **Multilingual Speech MOS / CMOS & Code-Switching** | [`02-multilingual-speech-mos-cmos.md`](rubrics/02-multilingual-speech-mos-cmos.md) | [`speech-code-switching-mos.jsonl`](samples/speech-code-switching-mos.jsonl) | [acesintelligence.xyz/services/speech-ai-evaluation](https://acesintelligence.xyz/services/speech-ai-evaluation) |
 | **03** | **Egocentric Video & Robotics (VLA) Action Bounds** | [`03-egocentric-video-vla-action-bounds.md`](rubrics/03-egocentric-video-vla-action-bounds.md) | [`egocentric-vla-actions.jsonl`](samples/egocentric-vla-actions.jsonl) | [acesintelligence.xyz/pilots#video](https://acesintelligence.xyz/pilots#video) |
 | **04** | **Human QA Disagreement & Context Adjudication** | [`04-qa-disagreement-adjudication-checklist.md`](rubrics/04-qa-disagreement-adjudication-checklist.md) | — | [news.acesintelligence.xyz](https://news.acesintelligence.xyz) |
+| **05** | **Music Annotation & Listener Fit Pairs** | [ACES Listener Lens](rubrics/05-music-listener-lens.md) | [Worked track](samples/music-listener-lens.jsonl) · [Blank template](templates/music-listener-lens.json) | — |
 
 ---
 

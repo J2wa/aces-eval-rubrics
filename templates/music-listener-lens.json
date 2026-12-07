@@ -1,0 +1,75 @@
+{
+  "track_id": "",
+  "title": "",
+  "artist": "",
+  "genre_and_lineage": {
+    "primary_genre": "",
+    "subgenre_flavors": [],
+    "era_production_style": ""
+  },
+  "instrumentation_and_arrangement": {
+    "lead_instruments": [],
+    "rhythm_and_low_end": [],
+    "arrangement_density": "",
+    "signature_instrumental_moment": {
+      "timestamp": "00:00.00",
+      "description": ""
+    }
+  },
+  "vocals_profile": {
+    "vocal_configuration": "",
+    "vocal_timbre_and_tone": [],
+    "vocal_style_and_technique": [],
+    "vocal_production_fx": []
+  },
+  "experiential_profile": {
+    "life_moment_tags": [],
+    "emotional_arc": "",
+    "social_setting": "",
+    "time_of_day_fit": [],
+    "pov_perspective": ""
+  },
+  "sensory_profile": {
+    "headphone_intimacy": "",
+    "vocal_relatability": "",
+    "sonic_anchor": ""
+  },
+  "indexed_lyric_moments": [
+    {
+      "stanza_id": "stz_01",
+      "timestamp_range": "00:00.00 - 00:00.00",
+      "raw_lyric_text": "",
+      "subtext_translation": "",
+      "relatable_themes": [],
+      "lyric_delivery_weight": "",
+      "caption_ready_score": 3,
+      "is_peak_emotional_line": false,
+      "evidence_note": ""
+    }
+  ],
+  "listener_search_prompts": [
+    "",
+    ""
+  ],
+  "interpretation_evidence": [
+    {
+      "field_ref": "",
+      "evidence_refs": [],
+      "evidence_note": ""
+    }
+  ],
+  "listener_search_reviews": [
+    {
+      "prompt_ref": "/listener_search_prompts/0",
+      "verdict": "",
+      "evidence_refs": [],
+      "evidence_note": ""
+    },
+    {
+      "prompt_ref": "/listener_search_prompts/1",
+      "verdict": "",
+      "evidence_refs": [],
+      "evidence_note": ""
+    }
+  ]
+}
