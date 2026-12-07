@@ -29,6 +29,7 @@ const VALID_LENSES = new Set([
   'listener',
   'clinician',
   'counsel',
+  'engineer',
 ]);
 const VALID_VERDICTS = new Set([
   'supported',

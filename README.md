@@ -14,7 +14,7 @@ Basic MOS scales, bounding-box rules, and pairwise preference checklists are alr
 
 The **[ACES Lens Method](METHOD.md)** turns standard rubrics into auditable evidence records using three primitives:
 
-1. **Lens** — the concrete point of view of the practitioner who relies on the output (Analyst, Native Ear, Operator, Listener, and planned Clinician and Counsel Lenses).
+1. **Lens** — the concrete point of view of the practitioner who relies on the output (Analyst, Native Ear, Operator, Listener, Clinician, Counsel, and Engineer Lenses).
 2. **Lens Receipt** ([`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json)) — an evidence-linked record attached to every verdict with resolvable JSON Pointers or IDs (`evidence_refs`), honesty labels (`observed`, `supplied`, `inferred`, `unverified`), a one-line `decisive_detail`, and an explicit `gap`.
 3. **Decisive Detail Pair** — two near-identical prompts or cases that differ in one material detail and require different verdicts. A reviewer—or an LLM-as-a-judge—passes only by getting **both verdicts right and citing the detail that separates them**.
 
@@ -28,11 +28,14 @@ Both human pods and automated AI judges can be measured with two open metrics vi
 
 | # | Lens | Modality / Discipline | Rubric Guide | Sample JSONL | Live Workbench |
 | --- | --- | --- | --- | --- | --- |
-| **01** | **Analyst Lens** | VLM & Financial Chart Grounding | [`01-vlm-financial-chart-grounding.md`](rubrics/01-vlm-financial-chart-grounding.md) | [`vlm-chart-grounding.jsonl`](samples/vlm-chart-grounding.jsonl) | [VLM Evaluation](https://acesintelligence.xyz/services/vlm-evaluation) |
-| **02** | **Native Ear Lens** | Multilingual Speech MOS/CMOS & Code-Switching | [`02-multilingual-speech-mos-cmos.md`](rubrics/02-multilingual-speech-mos-cmos.md) | [`speech-code-switching-mos.jsonl`](samples/speech-code-switching-mos.jsonl) | [Speech Evaluation](https://acesintelligence.xyz/services/speech-ai-evaluation) |
+| **01** | **Analyst Lens** | VLM, Image Bounding Boxes, Financial Charts & Document OCR | [`01-vlm-financial-chart-grounding.md`](rubrics/01-vlm-financial-chart-grounding.md) | [`vlm-chart-grounding.jsonl`](samples/vlm-chart-grounding.jsonl) | [VLM & OCR](https://acesintelligence.xyz/services/vlm-evaluation) |
+| **02** | **Native Ear Lens** | Multilingual Speech MOS/CMOS, Real-Voice Prosody & Code-Switching | [`02-multilingual-speech-mos-cmos.md`](rubrics/02-multilingual-speech-mos-cmos.md) | [`speech-code-switching-mos.jsonl`](samples/speech-code-switching-mos.jsonl) | [Speech Evaluation](https://acesintelligence.xyz/services/speech-ai-evaluation) |
 | **03** | **Operator Lens** | Egocentric Video & Robotics (VLA) Action Bounds | [`03-egocentric-video-vla-action-bounds.md`](rubrics/03-egocentric-video-vla-action-bounds.md) | [`egocentric-vla-actions.jsonl`](samples/egocentric-vla-actions.jsonl) | [Egocentric Video](https://acesintelligence.xyz/services/egocentric-video-vla) |
 | **04** | **Adjudication Record** | Cross-Lens Human QA Disagreement Standard | [`04-qa-disagreement-adjudication-checklist.md`](rubrics/04-qa-disagreement-adjudication-checklist.md) | Included in `egocentric-vla-actions.jsonl` | [ACES News](https://news.acesintelligence.xyz) |
-| **05** | **Listener Lens** | Music Annotation & Decisive Detail Pairs | [`05-music-listener-lens.md`](rubrics/05-music-listener-lens.md) | [Worked track](samples/music-listener-lens.jsonl) · [Blank template](templates/music-listener-lens.json) | — |
+| **05** | **Listener Lens** | Music Annotation & Decisive Detail Pairs | [`05-music-listener-lens.md`](rubrics/05-music-listener-lens.md) | [Worked track](samples/music-listener-lens.jsonl) · [Blank template](templates/music-listener-lens.json) | [Pilot Lab](https://acesintelligence.xyz/pilots#music) |
+| **06** | **Clinician Lens** | Medical AI Safety, Clinical Triage & Rehab Reasoning | [`06-medical-clinician-lens.md`](rubrics/06-medical-clinician-lens.md) | [`medical-clinician-lens.jsonl`](samples/medical-clinician-lens.jsonl) | [Medical AI](https://acesintelligence.xyz/services/medical-ai-evaluation) |
+| **07** | **Counsel Lens** | Legal Clause Verification & Contract Carve-Out Audits | [`07-legal-counsel-lens.md`](rubrics/07-legal-counsel-lens.md) | [`legal-counsel-lens.jsonl`](samples/legal-counsel-lens.jsonl) | [Legal AI](https://acesintelligence.xyz/services/legal-ai-evaluation) |
+| **08** | **Engineer Lens** | Software QA, Tool-Call Guardrails & AI Agent / GUI Trajectories | [`08-software-engineer-lens.md`](rubrics/08-software-engineer-lens.md) | [`software-engineer-lens.jsonl`](samples/software-engineer-lens.jsonl) | [Lens Method](https://acesintelligence.xyz/lens-method) |
 
 **Specification & Schema:** [`METHOD.md`](METHOD.md) · [`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json)
 

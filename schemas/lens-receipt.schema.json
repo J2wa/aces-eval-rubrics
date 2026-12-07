@@ -23,7 +23,8 @@
         "operator",
         "listener",
         "clinician",
-        "counsel"
+        "counsel",
+        "engineer"
       ],
       "description": "Domain-expert Lens under which the verdict was issued."
     },
