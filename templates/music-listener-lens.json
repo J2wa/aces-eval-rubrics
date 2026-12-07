@@ -60,15 +60,29 @@
   ],
   "listener_search_reviews": [
     {
+      "lens": "listener",
       "prompt_ref": "/listener_search_prompts/0",
       "verdict": "",
       "evidence_refs": [],
+      "evidence_status": {},
+      "decisive_detail": "",
+      "gap": null,
+      "pair_id": null,
+      "pair_role": null,
+      "adjudication": null,
       "evidence_note": ""
     },
     {
+      "lens": "listener",
       "prompt_ref": "/listener_search_prompts/1",
       "verdict": "",
       "evidence_refs": [],
+      "evidence_status": {},
+      "decisive_detail": "",
+      "gap": null,
+      "pair_id": null,
+      "pair_role": null,
+      "adjudication": null,
       "evidence_note": ""
     }
   ]

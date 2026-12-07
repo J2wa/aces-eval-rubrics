@@ -1,0 +1,12 @@
+{
+  "name": "aces-eval-rubrics",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The ACES Lens Method: open-source domain evaluation Lenses, Lens Receipts, Decisive Detail Pairs, and sample JSONL deliverables by ACES Intelligence.",
+  "scripts": {
+    "score": "node scripts/score.mjs",
+    "test": "node scripts/score.mjs --strict"
+  },
+  "license": "MIT"
+}

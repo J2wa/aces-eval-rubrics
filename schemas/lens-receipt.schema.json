@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/J2wa/aces-eval-rubrics/blob/main/schemas/lens-receipt.schema.json",
+  "title": "ACES Lens Receipt",
+  "description": "Structured provenance record attached to every verdict in the ACES Lens Method.",
+  "type": "object",
+  "required": [
+    "lens",
+    "claim_ref",
+    "verdict",
+    "evidence_refs",
+    "evidence_status",
+    "decisive_detail",
+    "gap",
+    "adjudication"
+  ],
+  "properties": {
+    "lens": {
+      "type": "string",
+      "enum": [
+        "analyst",
+        "native_ear",
+        "operator",
+        "listener",
+        "clinician",
+        "counsel"
+      ],
+      "description": "Domain-expert Lens under which the verdict was issued."
+    },
+    "claim_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "JSON Pointer (leading '/') or named reference to the prompt, model claim, or target span being evaluated."
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "supported",
+        "partially_supported",
+        "unsupported",
+        "insufficient_evidence"
+      ],
+      "description": "Verdict issued under the active Lens."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "List of resolvable JSON Pointers or record IDs (such as stanza IDs) backing the verdict."
+    },
+    "evidence_status": {
+      "type": "object",
+      "description": "Verification status for each reference listed in evidence_refs.",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "observed",
+          "supplied",
+          "inferred",
+          "unverified"
+        ]
+      }
+    },
+    "decisive_detail": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Single concise statement naming the specific fact, frame, phrase, or absence that decided the verdict."
+    },
+    "gap": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Description of what is missing or contradicted; null when verdict is supported."
+    },
+    "pair_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional identifier linking two items that form a Decisive Detail Pair."
+    },
+    "pair_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "anchor",
+        "contrast",
+        null
+      ],
+      "description": "Role of this item inside a Decisive Detail Pair."
+    },
+    "adjudication": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Populated under Rubric 04 (Adjudication Record) when two reviewers disagreed; otherwise null.",
+      "required": [
+        "root_cause",
+        "rubric_version",
+        "guideline_change_required",
+        "resolution_note"
+      ],
+      "properties": {
+        "root_cause": {
+          "type": "string",
+          "enum": [
+            "reviewer_error",
+            "rubric_gap",
+            "source_ambiguity"
+          ]
+        },
+        "rubric_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "guideline_change_required": {
+          "type": "boolean"
+        },
+        "resolution_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

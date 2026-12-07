@@ -1,34 +1,73 @@
-# ACES Evaluation Rubrics & Sample Deliverables
+# ACES Lens Method — Open Evaluation Rubrics & Sample Deliverables
 
 **Human expertise, built into AI.**
 
-Open-source evaluation rubrics, disagreement-adjudication checklists, and pipeline-ready sample JSONL schemas published by **[ACES Intelligence](https://acesintelligence.xyz)** — a Philippines-founded AI data annotation, model evaluation, and applied business AI company working globally.
+> *A rubric checks whether an answer looks right. A Lens checks whether the person who would rely on that answer would accept it, and records why.*
+
+Open-source evaluation Lenses, **Lens Receipts**, **Decisive Detail Pairs**, and pipeline-ready sample JSONL datasets published by **[ACES Intelligence](https://acesintelligence.xyz)** — a Philippines-founded AI data annotation, model evaluation, and applied business AI company working globally.
 
 ---
 
-## Why We Open-Source Our Rubrics
+## Why the ACES Lens Method Exists
 
-Most AI evaluation failures aren't caused by missing compute—they happen when vague guidelines flatten real domain distinctions into noisy 1–5 scores or majority-vote averages.
+Basic MOS scales, bounding-box rules, and pairwise preference checklists are already widely available. Publishing another generic checklist does not solve the real evaluation failure mode: **verdicts that look plausible on the surface while missing the single domain detail that changes the answer**.
 
-At ACES Intelligence, every dataset and evaluation pilot starts with explicit error taxonomies, legend/source grounding checks, and senior adjudication whenever two experienced reviewers disagree. We publish these starter rubrics so AI engineers, researchers, and QA leads can adopt or adapt them directly.
+The **[ACES Lens Method](METHOD.md)** turns standard rubrics into auditable evidence records using three primitives:
 
----
+1. **Lens** — the concrete point of view of the practitioner who relies on the output (Analyst, Native Ear, Operator, Listener, and planned Clinician and Counsel Lenses).
+2. **Lens Receipt** ([`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json)) — an evidence-linked record attached to every verdict with resolvable JSON Pointers or IDs (`evidence_refs`), honesty labels (`observed`, `supplied`, `inferred`, `unverified`), a one-line `decisive_detail`, and an explicit `gap`.
+3. **Decisive Detail Pair** — two near-identical prompts or cases that differ in one material detail and require different verdicts. A reviewer—or an LLM-as-a-judge—passes only by getting **both verdicts right and citing the detail that separates them**.
 
-## Included Rubrics & Samples
-
-| # | Modality / Discipline | Rubric Guide | Sample JSONL | Live Interactive Workbench |
-| --- | --- | --- | --- | --- |
-| **01** | **VLM & Financial Chart Grounding** | [`01-vlm-financial-chart-grounding.md`](rubrics/01-vlm-financial-chart-grounding.md) | [`vlm-chart-grounding.jsonl`](samples/vlm-chart-grounding.jsonl) | [acesintelligence.xyz/services/vlm-evaluation](https://acesintelligence.xyz/services/vlm-evaluation) |
-| **02** | **Multilingual Speech MOS / CMOS & Code-Switching** | [`02-multilingual-speech-mos-cmos.md`](rubrics/02-multilingual-speech-mos-cmos.md) | [`speech-code-switching-mos.jsonl`](samples/speech-code-switching-mos.jsonl) | [acesintelligence.xyz/services/speech-ai-evaluation](https://acesintelligence.xyz/services/speech-ai-evaluation) |
-| **03** | **Egocentric Video & Robotics (VLA) Action Bounds** | [`03-egocentric-video-vla-action-bounds.md`](rubrics/03-egocentric-video-vla-action-bounds.md) | [`egocentric-vla-actions.jsonl`](samples/egocentric-vla-actions.jsonl) | [acesintelligence.xyz/pilots#video](https://acesintelligence.xyz/pilots#video) |
-| **04** | **Human QA Disagreement & Context Adjudication** | [`04-qa-disagreement-adjudication-checklist.md`](rubrics/04-qa-disagreement-adjudication-checklist.md) | — | [news.acesintelligence.xyz](https://news.acesintelligence.xyz) |
-| **05** | **Music Annotation & Listener Fit Pairs** | [ACES Listener Lens](rubrics/05-music-listener-lens.md) | [Worked track](samples/music-listener-lens.jsonl) · [Blank template](templates/music-listener-lens.json) | — |
+Both human pods and automated AI judges can be measured with two open metrics via [`scripts/score.mjs`](scripts/score.mjs):
+- **Decisive Detail Accuracy (DDA):** Share of Decisive Detail Pairs passed on both verdict and cited reason.
+- **Receipt Coverage:** Share of verdicts whose evidence references resolve cleanly and rely solely on `observed` or `supplied` evidence (surfacing any `unverified` assumptions instead of hiding them).
 
 ---
 
-## Test These Rubrics on Your Own Data (50-Sample Pilot)
+## Included Lenses, Schemas & Samples
 
-Before committing to scale, ACES Intelligence delivers a **50-sample Proof Before Scale pilot within 3 business days**—including human-checked annotations or scores, written rationales, edge-case rubric revisions, and clean JSONL/COCO exports.
+| # | Lens | Modality / Discipline | Rubric Guide | Sample JSONL | Live Workbench |
+| --- | --- | --- | --- | --- | --- |
+| **01** | **Analyst Lens** | VLM & Financial Chart Grounding | [`01-vlm-financial-chart-grounding.md`](rubrics/01-vlm-financial-chart-grounding.md) | [`vlm-chart-grounding.jsonl`](samples/vlm-chart-grounding.jsonl) | [VLM Evaluation](https://acesintelligence.xyz/services/vlm-evaluation) |
+| **02** | **Native Ear Lens** | Multilingual Speech MOS/CMOS & Code-Switching | [`02-multilingual-speech-mos-cmos.md`](rubrics/02-multilingual-speech-mos-cmos.md) | [`speech-code-switching-mos.jsonl`](samples/speech-code-switching-mos.jsonl) | [Speech Evaluation](https://acesintelligence.xyz/services/speech-ai-evaluation) |
+| **03** | **Operator Lens** | Egocentric Video & Robotics (VLA) Action Bounds | [`03-egocentric-video-vla-action-bounds.md`](rubrics/03-egocentric-video-vla-action-bounds.md) | [`egocentric-vla-actions.jsonl`](samples/egocentric-vla-actions.jsonl) | [Egocentric Video](https://acesintelligence.xyz/services/egocentric-video-vla) |
+| **04** | **Adjudication Record** | Cross-Lens Human QA Disagreement Standard | [`04-qa-disagreement-adjudication-checklist.md`](rubrics/04-qa-disagreement-adjudication-checklist.md) | Included in `egocentric-vla-actions.jsonl` | [ACES News](https://news.acesintelligence.xyz) |
+| **05** | **Listener Lens** | Music Annotation & Decisive Detail Pairs | [`05-music-listener-lens.md`](rubrics/05-music-listener-lens.md) | [Worked track](samples/music-listener-lens.jsonl) · [Blank template](templates/music-listener-lens.json) | — |
+
+**Specification & Schema:** [`METHOD.md`](METHOD.md) · [`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json)
+
+---
+
+## Run the Scorer Locally (Zero Dependencies)
+
+Requires Node.js 18+:
+
+```bash
+# Audit all sample JSONL files for schema validity, pointer resolution, Receipt Coverage & Decisive Detail Pairs
+npm test
+
+# Emit machine-readable JSON metrics
+node scripts/score.mjs --json
+
+# Score a human reviewer or LLM-judge prediction JSONL against a gold JSONL for DDA
+node scripts/score.mjs --gold samples/vlm-chart-grounding.jsonl --pred path/to/predictions.jsonl
+```
+
+---
+
+## Related Research & Attribution
+
+We build openly on established evaluation research rather than claiming to invent contrastive testing or structured audit trails:
+- **Contrast sets & minimal pairs:** Probing local decision boundaries by changing a single material detail follows contrast sets in NLP (Gardner et al., 2020) and minimal-pair evaluation in linguistics.
+- **Counterfactual & evaluator receipts:** Machine-checkable provenance records for evaluators relate to recent evaluator-governance research such as Chen & Zhang (2026, *No Judgment Without a Reason: Counterfactual Receipts for Versioned AI Evaluators*, arXiv:2608.20938).
+
+See [`METHOD.md`](METHOD.md) for full definitions and design scope.
+
+---
+
+## Test the Lens Method on Your Own Data (50-Sample Pilot)
+
+Before committing to scale, ACES Intelligence delivers a **50-sample Proof Before Scale pilot within 3 business days**—including domain-specialist verdicts, Lens Receipts, Decisive Detail Pairs, edge-case rubric revisions, and clean JSONL/COCO exports.
 
 - **Main Site & Pilots:** [acesintelligence.xyz](https://acesintelligence.xyz) · [Interactive Pilot Samples](https://acesintelligence.xyz/pilots)
 - **Research & Founder's Notes:** [news.acesintelligence.xyz](https://news.acesintelligence.xyz)
