@@ -36,6 +36,7 @@ Both human pods and automated AI judges can be measured with two open metrics vi
 | **06** | **Clinician Lens** | Medical AI Safety, Clinical Triage & Rehab Reasoning | [`06-medical-clinician-lens.md`](rubrics/06-medical-clinician-lens.md) | [`medical-clinician-lens.jsonl`](samples/medical-clinician-lens.jsonl) | [Medical AI](https://acesintelligence.xyz/services/medical-ai-evaluation) |
 | **07** | **Counsel Lens** | Legal Clause Verification & Contract Carve-Out Audits | [`07-legal-counsel-lens.md`](rubrics/07-legal-counsel-lens.md) | [`legal-counsel-lens.jsonl`](samples/legal-counsel-lens.jsonl) | [Legal AI](https://acesintelligence.xyz/services/legal-ai-evaluation) |
 | **08** | **Engineer Lens** | Software QA, Tool-Call Guardrails & AI Agent / GUI Trajectories | [`08-software-engineer-lens.md`](rubrics/08-software-engineer-lens.md) | [`software-engineer-lens.jsonl`](samples/software-engineer-lens.jsonl) | [Lens Method](https://acesintelligence.xyz/lens-method) |
+| **09** | **Native Ear · Taglish** | Taglish & Filipino Code-Switching Evaluation (27-row open sample) | [`09-taglish-code-switching.md`](rubrics/09-taglish-code-switching.md) | [`taglish-code-switching-eval-v1.jsonl`](samples/taglish-code-switching-eval-v1.jsonl) | [Taglish Benchmark](https://acesintelligence.xyz/research/taglish-code-switching-eval) |
 
 **Specification & Schema:** [`METHOD.md`](METHOD.md) · [`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json)
 
@@ -63,6 +64,7 @@ node scripts/score.mjs --gold samples/vlm-chart-grounding.jsonl --pred path/to/p
 We build openly on established evaluation research rather than claiming to invent contrastive testing or structured audit trails:
 - **Contrast sets & minimal pairs:** Probing local decision boundaries by changing a single material detail follows contrast sets in NLP (Gardner et al., 2020) and minimal-pair evaluation in linguistics.
 - **Counterfactual & evaluator receipts:** Machine-checkable provenance records for evaluators relate to recent evaluator-governance research such as Chen & Zhang (2026, *No Judgment Without a Reason: Counterfactual Receipts for Versioned AI Evaluators*, arXiv:2608.20938).
+- **Filipino LLM benchmarking:** Our Taglish code-switching rubric ([Rubric 09](rubrics/09-taglish-code-switching.md)) complements the Filipino NLP benchmark **[Batayan](https://arxiv.org/html/2502.14911v2)** (*arXiv:2502.14911*) with pragmatic code-switching evaluation pairs.
 
 See [`METHOD.md`](METHOD.md) for full definitions and design scope.
 
@@ -73,7 +75,8 @@ See [`METHOD.md`](METHOD.md) for full definitions and design scope.
 Before committing to scale, ACES Intelligence delivers a **50-sample Proof Before Scale pilot within 3 business days**—including domain-specialist verdicts, Lens Receipts, Decisive Detail Pairs, edge-case rubric revisions, and clean JSONL/COCO exports.
 
 - **Main Site & Pilots:** [acesintelligence.xyz](https://acesintelligence.xyz) · [Interactive Pilot Samples](https://acesintelligence.xyz/pilots)
-- **Research & Founder's Notes:** [news.acesintelligence.xyz](https://news.acesintelligence.xyz)
+- **Benchmarks & Technical Research:** [acesintelligence.xyz/research](https://acesintelligence.xyz/research)
+- **Company News & Launches:** [news.acesintelligence.xyz](https://news.acesintelligence.xyz)
 - **Business Systems & AI Agents:** [business.acesintelligence.xyz](https://business.acesintelligence.xyz) · [agents.acesintelligence.xyz](https://agents.acesintelligence.xyz)
 - **Domain Specialist Careers:** [careers.acesintelligence.xyz](https://careers.acesintelligence.xyz)
 - **Direct Pilot Scoping:** `partners@acesintelligence.xyz`
