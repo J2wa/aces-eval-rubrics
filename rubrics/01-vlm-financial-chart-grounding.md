@@ -43,3 +43,10 @@ To test whether a human reviewer or AI judge actually reads the legend rather th
 - **Decisive detail:** The chart legend assigns `$42.8M` (solid blue line) to **Cloud Revenue**, while **Services Revenue** (dashed slate line) is `$31.4M`.
 
 A reviewer passes the pair only by issuing both verdicts correctly **and** citing the legend/series mapping in `decisive_detail`.
+
+## 5. Live Interactive Example
+
+Inspect live annotated visual grounding, scanned commercial invoice OCR corrections (`bbox_xyxy`), and chart VQA audits using this rubric at:
+- [Document OCR Annotation and VLM Evaluation — ACES](https://acesintelligence.xyz/services/vlm-evaluation#vlm-audit)
+- [Interactive VLM & OCR Pilot Sample](https://acesintelligence.xyz/pilots#image)
+

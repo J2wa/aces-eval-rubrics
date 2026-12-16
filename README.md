@@ -36,7 +36,7 @@ Both human pods and automated AI judges can be scored with [`scripts/score.mjs`]
 | **06** | **Clinician Lens** | Medical AI Safety, Clinical Triage & Rehab Reasoning | [`06-medical-clinician-lens.md`](rubrics/06-medical-clinician-lens.md) | [`medical-clinician-lens.jsonl`](samples/medical-clinician-lens.jsonl) | [Medical AI](https://acesintelligence.xyz/services/medical-ai-evaluation) |
 | **07** | **Counsel Lens** | Legal Clause Verification & Contract Carve-Out Audits | [`07-legal-counsel-lens.md`](rubrics/07-legal-counsel-lens.md) | [`legal-counsel-lens.jsonl`](samples/legal-counsel-lens.jsonl) | [Legal AI](https://acesintelligence.xyz/services/legal-ai-evaluation) |
 | **08** | **Engineer Lens** | Software QA, Tool-Call Guardrails & AI Agent / GUI Trajectories | [`08-software-engineer-lens.md`](rubrics/08-software-engineer-lens.md) | [`software-engineer-lens.jsonl`](samples/software-engineer-lens.jsonl) | [Lens Method](https://acesintelligence.xyz/lens-method) |
-| **09** | **Native Ear · Taglish** | Taglish & Filipino Code-Switching Evaluation (27-row starter sample · [`DATA_CARD.md`](DATA_CARD.md)) | [`09-taglish-code-switching.md`](rubrics/09-taglish-code-switching.md) | [`taglish-code-switching-eval-v1.jsonl`](samples/taglish-code-switching-eval-v1.jsonl) | [Taglish Note](https://acesintelligence.xyz/research/taglish-code-switching-eval) |
+| **09** | **Native Ear · Taglish** | Taglish & Filipino Code-Switching Evaluation (27-row starter sample · [`DATA_CARD.md`](DATA_CARD.md)) | [`09-taglish-code-switching.md`](rubrics/09-taglish-code-switching.md) | [`taglish-code-switching-eval-v1.jsonl`](samples/taglish-code-switching-eval-v1.jsonl) | [Taglish Note](https://acesintelligence.xyz/research/taglish-code-switching-eval) · [Multilingual Data](https://acesintelligence.xyz/services/multilingual-sea-data) |
 
 **Specification, Schema & Data Card:** [`METHOD.md`](METHOD.md) · [`schemas/lens-receipt.schema.json`](schemas/lens-receipt.schema.json) · [`DATA_CARD.md`](DATA_CARD.md)
 
@@ -67,6 +67,14 @@ We build openly on established evaluation research rather than claiming to inven
 - **Filipino & Taglish NLP benchmarking:** Our Taglish code-switching rubric ([Rubric 09](rubrics/09-taglish-code-switching.md)) complements *[Batayan: A Filipino NLP benchmark for evaluating Large Language Models](https://aclanthology.org/2025.acl-long.1509)* (Montalan et al., ACL 2025, pp. 31239–31273; [arXiv:2502.14911](https://arxiv.org/abs/2502.14911)) and *[FilBench](https://aclanthology.org/2025.emnlp-main.127/)* (EMNLP 2025).
 
 See [`METHOD.md`](METHOD.md) for full definitions, clinical/legal/speech/agent citations, and design scope.
+
+---
+
+## Citing ACES Lenses & Studies
+
+If you use these evaluation rubrics, sample datasets, or the `score.mjs` harness in your benchmarks, papers, or internal QA docs, please cite:
+- **Taglish Evaluation Note & 27-Row Starter Sample:** [`acesintelligence.xyz/research/taglish-code-switching-eval`](https://acesintelligence.xyz/research/taglish-code-switching-eval) (with [`rubrics/09-taglish-code-switching.md`](rubrics/09-taglish-code-switching.md) and [`DATA_CARD.md`](DATA_CARD.md))
+- **ACES Lens Method Overview:** [`acesintelligence.xyz/lens-method`](https://acesintelligence.xyz/lens-method) and [`CITATION.cff`](CITATION.cff)
 
 ---
 

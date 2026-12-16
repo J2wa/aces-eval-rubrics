@@ -42,3 +42,10 @@ To test whether a reviewer or automated trajectory judge catches silent policy b
 
 - **Policy-compliance trajectories & `pass^k` ($\tau$-bench, Yao et al., 2024):** $\tau$-bench evaluates tool-use agents by comparing final database state against domain policy rules and highlights how an apparently valid final state (e.g., total `$420` refunded) can conceal an intermediate policy violation (bypassing single-order human approval via split calls). High-stakes deployments should pair Engineer Lens auditing with $\tau$-bench's **`pass^k`** metric—measuring the probability that all $k$ repeated rollouts pass without a policy breach.
 
+## 6. Live Interactive Example
+
+Explore Engineer Lens receipt specifications and live GUI/agent trajectory evaluation examples at:
+- [The ACES Lens Method Specification](https://acesintelligence.xyz/lens-method)
+- [Document OCR & GUI Trajectory Evaluation](https://acesintelligence.xyz/services/vlm-evaluation#vlm-audit)
+
+
