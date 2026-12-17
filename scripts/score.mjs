@@ -17,6 +17,7 @@
  */
 
 import fs from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,317 +38,11 @@ export function loadSchema(schemaPath = DEFAULT_SCHEMA_PATH) {
   return JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
 }
 
-export function resolveJsonPointer(doc, pointer) {
-  if (typeof pointer !== 'string' || !pointer.startsWith('/')) return { ok: false };
-  const parts = pointer
-    .slice(1)
-    .split('/')
-    .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
-
-  let current = doc;
-  for (const part of parts) {
-    if (current === null || current === undefined) return { ok: false };
-    if (Array.isArray(current)) {
-      const idx = Number(part);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= current.length) return { ok: false };
-      current = current[idx];
-    } else if (typeof current === 'object' && Object.prototype.hasOwnProperty.call(current, part)) {
-      current = current[part];
-    } else {
-      return { ok: false };
-    }
-  }
-  return { ok: true, value: current };
-}
-
-export function resolveRef(record, ref) {
-  if (typeof ref !== 'string' || ref.trim() === '') return { ok: false };
-  if (ref.startsWith('/')) {
-    return resolveJsonPointer(record, ref);
-  }
-  if (Array.isArray(record.indexed_lyric_moments)) {
-    const match = record.indexed_lyric_moments.find((m) => m && m.stanza_id === ref);
-    if (match) return { ok: true, value: match };
-  }
-  return { ok: false };
-}
-
-export function formatClaimKey(claimRef) {
-  if (Array.isArray(claimRef)) return JSON.stringify(claimRef);
-  return String(claimRef ?? '');
-}
-
-export function extractReceipts(record, fileLabel, lineNumber) {
-  const recordId = record.task_id || record.track_id || `${fileLabel}:${lineNumber}`;
-  const extracted = [];
-
-  if (record.lens_receipt && typeof record.lens_receipt === 'object') {
-    extracted.push({
-      recordId,
-      record,
-      receipt: record.lens_receipt,
-      sourcePath: '/lens_receipt',
-    });
-  }
-
-  if (Array.isArray(record.listener_search_reviews)) {
-    record.listener_search_reviews.forEach((review, idx) => {
-      extracted.push({
-        recordId,
-        record,
-        receipt: review,
-        sourcePath: `/listener_search_reviews/${idx}`,
-      });
-    });
-  }
-
-  return extracted;
-}
-
-function validateAgainstSchema(receipt, schema, label) {
-  const errors = [];
-  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
-    return [`${label}: receipt must be an object`];
-  }
-
-  const required = schema.required || [];
-  const props = schema.properties || {};
-  const allowedKeys = new Set(Object.keys(props));
-
-  for (const reqKey of required) {
-    if (!Object.prototype.hasOwnProperty.call(receipt, reqKey)) {
-      errors.push(`${label}: missing required schema property "${reqKey}"`);
-    }
-  }
-
-  if (schema.additionalProperties === false) {
-    for (const key of Object.keys(receipt)) {
-      if (!allowedKeys.has(key)) {
-        errors.push(`${label}: unexpected property "${key}" (additionalProperties: false)`);
-      }
-    }
-  }
-
-  const validLenses = new Set(props.lens?.enum || []);
-  const validVerdicts = new Set(props.verdict?.enum || []);
-  const validStatuses = new Set(props.evidence_status?.additionalProperties?.enum || []);
-  const validPairRoles = new Set(props.pair_role?.enum || [null, 'anchor', 'contrast']);
-
-  if (!validLenses.has(receipt.lens)) {
-    errors.push(`${label}: invalid lens "${receipt.lens}"`);
-  }
-
-  if (typeof receipt.claim_ref === 'string') {
-    if (receipt.claim_ref.trim() === '') {
-      errors.push(`${label}: claim_ref must be a non-empty string`);
-    }
-  } else if (Array.isArray(receipt.claim_ref)) {
-    if (receipt.claim_ref.length === 0) {
-      errors.push(`${label}: claim_ref array must not be empty`);
-    } else {
-      receipt.claim_ref.forEach((item, idx) => {
-        if (typeof item !== 'string' || item.trim() === '') {
-          errors.push(`${label}: claim_ref[${idx}] must be a non-empty string`);
-        }
-      });
-    }
-  } else {
-    errors.push(`${label}: claim_ref must be a non-empty string or array of strings`);
-  }
-
-  if (!validVerdicts.has(receipt.verdict)) {
-    errors.push(`${label}: invalid verdict "${receipt.verdict}"`);
-  }
-
-  if (!Array.isArray(receipt.evidence_refs)) {
-    errors.push(`${label}: evidence_refs must be an array`);
-  } else {
-    receipt.evidence_refs.forEach((ref, idx) => {
-      if (typeof ref !== 'string' || ref.trim() === '') {
-        errors.push(`${label}: evidence_refs[${idx}] must be a non-empty string`);
-      }
-    });
-  }
-
-  if (!receipt.evidence_status || typeof receipt.evidence_status !== 'object' || Array.isArray(receipt.evidence_status)) {
-    errors.push(`${label}: evidence_status must be an object`);
-  } else {
-    for (const [k, v] of Object.entries(receipt.evidence_status)) {
-      if (!validStatuses.has(v)) {
-        errors.push(`${label}: invalid evidence_status "${v}" for "${k}"`);
-      }
-    }
-  }
-
-  if (typeof receipt.decisive_detail !== 'string' || receipt.decisive_detail.trim() === '') {
-    errors.push(`${label}: decisive_detail must be a non-empty string`);
-  }
-
-  if (receipt.gap !== null && typeof receipt.gap !== 'string') {
-    errors.push(`${label}: gap must be string or null`);
-  }
-
-  if (Object.prototype.hasOwnProperty.call(receipt, 'required_cues') && receipt.required_cues !== null) {
-    if (!Array.isArray(receipt.required_cues)) {
-      errors.push(`${label}: required_cues must be an array or null`);
-    } else {
-      receipt.required_cues.forEach((cue, idx) => {
-        if (typeof cue === 'string') {
-          if (cue.trim() === '') errors.push(`${label}: required_cues[${idx}] must be non-empty`);
-        } else if (Array.isArray(cue) && cue.length > 0) {
-          cue.forEach((alias, aIdx) => {
-            if (typeof alias !== 'string' || alias.trim() === '') {
-              errors.push(`${label}: required_cues[${idx}][${aIdx}] must be non-empty string`);
-            }
-          });
-        } else {
-          errors.push(`${label}: required_cues[${idx}] must be a non-empty string or array of strings`);
-        }
-      });
-    }
-  }
-
-  for (const strOrNull of ['evidence_note', 'source_digest', 'source_version', 'pair_id']) {
-    if (
-      Object.prototype.hasOwnProperty.call(receipt, strOrNull) &&
-      receipt[strOrNull] !== null &&
-      typeof receipt[strOrNull] !== 'string'
-    ) {
-      errors.push(`${label}: ${strOrNull} must be string or null`);
-    }
-  }
-
-  if (Object.prototype.hasOwnProperty.call(receipt, 'span_anchors') && receipt.span_anchors !== null) {
-    if (!Array.isArray(receipt.span_anchors)) {
-      errors.push(`${label}: span_anchors must be an array or null`);
-    } else {
-      receipt.span_anchors.forEach((anchor, idx) => {
-        if (!anchor || typeof anchor !== 'object' || Array.isArray(anchor) || typeof anchor.ref !== 'string' || anchor.ref.trim() === '') {
-          errors.push(`${label}: span_anchors[${idx}] must be an object with non-empty "ref"`);
-        }
-      });
-    }
-  }
-
-  if (Object.prototype.hasOwnProperty.call(receipt, 'pair_role') && !validPairRoles.has(receipt.pair_role)) {
-    errors.push(`${label}: invalid pair_role "${receipt.pair_role}"`);
-  }
-
-  if (receipt.adjudication !== null && receipt.adjudication !== undefined) {
-    const adj = receipt.adjudication;
-    const adjSchema = props.adjudication || {};
-    const adjProps = adjSchema.properties || {};
-    const validCauses = new Set(adjProps.root_cause?.enum || []);
-    if (typeof adj !== 'object' || Array.isArray(adj)) {
-      errors.push(`${label}: adjudication must be object or null`);
-    } else {
-      for (const reqAdj of adjSchema.required || []) {
-        if (!Object.prototype.hasOwnProperty.call(adj, reqAdj)) {
-          errors.push(`${label}: adjudication missing required property "${reqAdj}"`);
-        }
-      }
-      if (adjSchema.additionalProperties === false) {
-        const adjAllowed = new Set(Object.keys(adjProps));
-        for (const k of Object.keys(adj)) {
-          if (!adjAllowed.has(k)) {
-            errors.push(`${label}: unexpected adjudication property "${k}"`);
-          }
-        }
-      }
-      if (!validCauses.has(adj.root_cause)) {
-        errors.push(`${label}: invalid adjudication.root_cause "${adj.root_cause}"`);
-      }
-      if (typeof adj.rubric_version !== 'string' || adj.rubric_version.trim() === '') {
-        errors.push(`${label}: missing adjudication.rubric_version`);
-      }
-      if (typeof adj.guideline_change_required !== 'boolean') {
-        errors.push(`${label}: adjudication.guideline_change_required must be boolean`);
-      }
-      if (adj.root_cause === 'rubric_gap' && adj.guideline_change_required !== true) {
-        errors.push(`${label}: adjudication.root_cause "rubric_gap" requires guideline_change_required: true per Rubric 04`);
-      }
-      if (typeof adj.resolution_note !== 'string' || adj.resolution_note.trim() === '') {
-        errors.push(`${label}: missing adjudication.resolution_note`);
-      }
-    }
-  }
-
-  return errors;
-}
-
+export { resolveJsonPointer, resolveRef, formatClaimKey, extractReceipts } from './receipt.mjs';
+import { checkBatch, extractReceipts, formatClaimKey, resolveRef, validateReceiptEntry as validate } from './receipt.mjs';
+import { checkReasoning } from './reasoning.mjs';
 export function validateReceiptEntry(entry, schema = loadSchema()) {
-  const { receipt, record, recordId, sourcePath } = entry;
-  const label = `${recordId}${sourcePath}`;
-  const errors = validateAgainstSchema(receipt, schema, label);
-
-  // Resolve claim_ref (string or array of strings)
-  const claimRefs = Array.isArray(receipt?.claim_ref)
-    ? receipt.claim_ref
-    : typeof receipt?.claim_ref === 'string'
-      ? [receipt.claim_ref]
-      : [];
-
-  for (const cr of claimRefs) {
-    if (typeof cr === 'string' && cr.trim() !== '' && !resolveRef(record, cr).ok) {
-      errors.push(`${label}: unresolved claim_ref "${cr}"`);
-    }
-  }
-
-  // Non-supported verdicts require non-empty gap
-  if (receipt?.verdict && receipt.verdict !== 'supported' && (!receipt.gap || receipt.gap.trim() === '')) {
-    errors.push(`${label}: non-supported verdict "${receipt.verdict}" requires a non-empty gap`);
-  }
-
-  let allRefsResolved = true;
-  let hasUnverified = false;
-  let hasInferred = false;
-  const statusCounts = { observed: 0, supplied: 0, inferred: 0, unverified: 0 };
-
-  if (Array.isArray(receipt?.evidence_refs)) {
-    for (const ref of receipt.evidence_refs) {
-      if (!resolveRef(record, ref).ok) {
-        allRefsResolved = false;
-        errors.push(`${label}: unresolved evidence_ref "${ref}"`);
-      }
-      const st = receipt.evidence_status ? receipt.evidence_status[ref] : undefined;
-      if (!st || !Object.prototype.hasOwnProperty.call(statusCounts, st)) {
-        errors.push(`${label}: missing or invalid evidence_status for "${ref}"`);
-      } else {
-        statusCounts[st] += 1;
-        if (st === 'unverified') hasUnverified = true;
-        if (st === 'inferred') hasInferred = true;
-      }
-    }
-  } else {
-    allRefsResolved = false;
-  }
-
-  // Enforce METHOD.md grounding rules
-  const groundedCount = statusCounts.observed + statusCounts.supplied;
-  if (receipt?.verdict === 'supported' && hasUnverified) {
-    errors.push(`${label}: verdict "supported" cannot depend on unverified evidence_status refs (use partially_supported or insufficient_evidence)`);
-  }
-  if ((receipt?.verdict === 'supported' || receipt?.verdict === 'unsupported') && groundedCount === 0) {
-    errors.push(`${label}: verdict "${receipt.verdict}" requires at least one grounded (observed or supplied) evidence_ref`);
-  }
-
-  const schemaValid = errors.length === 0;
-  const hasEvidence = Array.isArray(receipt?.evidence_refs) && receipt.evidence_refs.length > 0;
-  // Matches METHOD.md verbatim: solely observed or supplied evidence (zero unverified and zero inferred)
-  const covered = schemaValid && allRefsResolved && hasEvidence && !hasUnverified && !hasInferred;
-
-  return {
-    label,
-    recordId,
-    receipt,
-    schemaValid,
-    allRefsResolved,
-    covered,
-    hasUnverified,
-    hasInferred,
-    statusCounts,
-    errors,
-  };
+  return validate(entry, schema);
 }
 
 function tokenizeContent(text) {
@@ -426,13 +121,14 @@ export function auditFiles(filePaths, schema = loadSchema()) {
     const relPath = path.relative(REPO_ROOT, filePath);
     const rows = loadJsonl(filePath);
     const fileEntries = [];
+    allErrors.push(...checkBatch(rows.map(row => row.data), schema));
     for (const row of rows) {
       const extracted = extractReceipts(row.data, relPath, row.lineNumber);
       for (const item of extracted) {
         const result = validateReceiptEntry(item, schema);
         fileEntries.push(result);
         allValidated.push(result);
-        allErrors.push(...result.errors);
+
         for (const key of Object.keys(totalStatusCounts)) {
           totalStatusCounts[key] += result.statusCounts[key];
         }
@@ -475,9 +171,14 @@ export function auditFiles(filePaths, schema = loadSchema()) {
     const anchor = items.find((i) => i.receipt.pair_role === 'anchor');
     const contrast = items.find((i) => i.receipt.pair_role === 'contrast');
     const pairErrors = [];
+    if (items.length !== 2) pairErrors.push(`Pair ${pairId}: expected exactly two members`);
+    if (anchor && contrast && anchor.receipt.lens !== contrast.receipt.lens)
+      pairErrors.push(`Pair ${pairId}: mixed lenses`);
+    if (items.some(i => !i.schemaValid)) pairErrors.push(`Pair ${pairId}: schema invalid`);
     if (!anchor) pairErrors.push(`Pair ${pairId}: missing anchor item`);
     if (!contrast) pairErrors.push(`Pair ${pairId}: missing contrast item`);
-    if (anchor && contrast) {
+    if (anchor && contrast && anchor.schemaValid && contrast.schemaValid) {
+      if (items.some(i => !i.covered)) pairErrors.push(`Pair ${pairId}: receipt does not qualify for scoring`);
       if (anchor.receipt.verdict === contrast.receipt.verdict) {
         pairErrors.push(`Pair ${pairId}: anchor and contrast share the same verdict "${anchor.receipt.verdict}"`);
       }
@@ -531,18 +232,21 @@ export function auditFiles(filePaths, schema = loadSchema()) {
   };
 }
 
-export function scorePredictions(goldPath, predPath, schema = loadSchema()) {
+export function scorePredictions(goldPath, predPath, schema = loadSchema(), reviews = []) {
   const goldRows = loadJsonl(goldPath);
   const predRows = loadJsonl(predPath);
-  const errors = [];
+  const errors = checkBatch(goldRows.map(row => row.data), schema);
 
+  if (errors.length) throw new Error('Invalid reference batch: ' + errors.join(' | '));
   const goldMap = new Map();
   const goldPairs = new Map();
   for (const row of goldRows) {
     for (const entry of extractReceipts(row.data, goldPath, row.lineNumber)) {
-      const key = `${entry.recordId}::${formatClaimKey(entry.receipt.claim_ref)}`;
+      const key = `${entry.recordId}::${formatClaimKey(entry.receipt?.claim_ref)}`;
+      if (goldMap.has(key)) throw new Error('Duplicate gold key ' + key);
+
       goldMap.set(key, entry);
-      if (entry.receipt.pair_id) {
+      if (entry.receipt?.pair_id) {
         if (!goldPairs.has(entry.receipt.pair_id)) goldPairs.set(entry.receipt.pair_id, []);
         goldPairs.get(entry.receipt.pair_id).push({ key, entry });
       }
@@ -555,10 +259,24 @@ export function scorePredictions(goldPath, predPath, schema = loadSchema()) {
       const validated = validateReceiptEntry(entry, schema);
       errors.push(...validated.errors);
       const key = `${entry.recordId}::${formatClaimKey(entry.receipt?.claim_ref)}`;
-      predMap.set(key, validated);
+      if (predMap.has(key)) throw new Error('Duplicate prediction ' + key);
+      if (!goldMap.has(key)) errors.push('Unexpected prediction ' + key);
+      predMap.set(key, { ...validated, record: entry.record });
     }
   }
 
+  const decisions = new Map();
+  const approved = new Set();
+  for (const review of reviews) {
+    const gold = goldMap.get(review.key);
+    const pred = predMap.get(review.key);
+    if (!gold || !pred || approved.has(review.key) || !review.reviewer?.trim()
+        || review.reference !== gold.receipt.decisive_detail
+        || review.detail !== pred.receipt.decisive_detail || review.approved !== true) {
+      throw new Error('Invalid, stale or duplicate review for ' + review.key);
+    }
+    approved.add(review.key);
+  }
   let verdictMatches = 0;
   let coveredPreds = 0;
   const totalGold = goldMap.size;
@@ -569,20 +287,32 @@ export function scorePredictions(goldPath, predPath, schema = loadSchema()) {
       errors.push(`Missing prediction for gold item ${key}`);
       continue;
     }
+    if (!pred.schemaValid || !goldEntry.receipt) continue;
     if (pred.receipt.verdict === goldEntry.receipt.verdict) verdictMatches += 1;
+    const cue = evaluateCueMatch(pred.receipt.decisive_detail, goldEntry.receipt);
+    const status = checkReasoning(goldEntry, pred.receipt, cue.ok, approved.has(key));
+    decisions.set(key, { key, status, requested_action: goldEntry.record.reference_intent,
+      reply_action: goldEntry.record.detected_intent, required_cues: goldEntry.receipt.required_cues,
+      cue_ok: cue.ok, detail: pred.receipt.decisive_detail, reference: goldEntry.receipt.decisive_detail });
     if (pred.covered) coveredPreds += 1;
   }
 
   let verdictOnlyPairPasses = 0;
   let ddaPasses = 0;
+  let legacyPasses = 0;
   const pairResults = [];
   for (const [pairId, members] of goldPairs.entries()) {
     let verdictsOk = members.length === 2;
-    let detailOk = members.length === 2;
+    const roles = new Set(members.map(m => m.entry.receipt.pair_role));
+    let detailOk = members.length === 2 && roles.has('anchor') && roles.has('contrast')
+      && members[0].entry.receipt.verdict !== members[1].entry.receipt.verdict;
+    if (!detailOk) errors.push('Invalid gold pair ' + pairId);
+    let legacyOk = detailOk;
     const memberDetails = [];
     for (const { key, entry: goldEntry } of members) {
       const pred = predMap.get(key);
-      if (!pred) {
+      if (!pred || !decisions.has(key)) {
+        legacyOk = false;
         verdictsOk = false;
         detailOk = false;
         memberDetails.push({ key, error: 'missing_prediction' });
@@ -592,18 +322,26 @@ export function scorePredictions(goldPath, predPath, schema = loadSchema()) {
       const goldRefs = new Set(goldEntry.receipt.evidence_refs || []);
       const predRefs = pred.receipt.evidence_refs || [];
       const refOverlap = predRefs.some((r) => goldRefs.has(r));
+      const sourceMatches = [...[goldEntry.receipt.claim_ref].flat(), ...predRefs].every(ref => {
+        const source = resolveRef(goldEntry.record, ref);
+        return source.ok && isDeepStrictEqual(source.value, resolveRef(pred.record, ref).value);
+      });
       const cueCheck = evaluateCueMatch(pred.receipt.decisive_detail, goldEntry.receipt);
-      if (!pred.allRefsResolved || !refOverlap || !cueCheck.ok) {
-        detailOk = false;
-      }
+      if (!pred.allRefsResolved || !refOverlap || !cueCheck.ok) legacyOk = false;
+      const reasoning = decisions.get(key).status;
+      if (!sourceMatches || !pred.covered || !refOverlap || pred.errors.length || reasoning === 'review' ||
+          reasoning === 'contradiction' || pred.receipt.lens !== goldEntry.receipt.lens) detailOk = false;
       memberDetails.push({
         key,
+        reasoning,
+        source_matches: sourceMatches,
         ref_overlap: refOverlap,
         cue_mode: cueCheck.mode,
         cue_ok: cueCheck.ok,
         missing_cues: cueCheck.missing,
       });
     }
+    if (verdictsOk && legacyOk) legacyPasses += 1;
     if (verdictsOk) verdictOnlyPairPasses += 1;
     const passed = verdictsOk && detailOk;
     if (passed) ddaPasses += 1;
@@ -624,10 +362,16 @@ export function scorePredictions(goldPath, predPath, schema = loadSchema()) {
 
   return {
     mode: 'benchmark',
+    reasoning: [...decisions.values()],
     gold: goldPath,
     pred: predPath,
     summary: {
       total_gold_receipts: totalGold,
+      scoring_version: '1.3.0',
+      cue_only_dda_v1_2: totalPairs ? Number((legacyPasses / totalPairs).toFixed(4)) : 0,
+      review_required: [...decisions.values()].filter(d => d.status === 'review').length,
+      contradictions: [...decisions.values()].filter(d => d.status === 'contradiction').length,
+      reviewer_confirmed: [...decisions.values()].filter(d => d.status === 'reviewer_approved').length,
       verdict_accuracy: verdictAcc,
       verdict_accuracy_ci95: wilsonInterval(verdictMatches, totalGold),
       receipt_completeness: completeness,
@@ -663,7 +407,9 @@ function printHumanReport(report) {
     console.log(`Verdict Accuracy:             ${formatPct(s.verdict_accuracy)}${formatCi(s.verdict_accuracy_ci95)}`);
     console.log(`Receipt Completeness (Struct): ${formatPct(s.receipt_completeness)}`);
     console.log(`Verdict-Only Pair Accuracy:   ${formatPct(s.verdict_only_pair_accuracy)} (${s.verdict_pair_count})`);
-    console.log(`Cue-Verified DDA:             ${formatPct(s.decisive_detail_accuracy)} (${s.dda_count})${formatCi(s.decisive_detail_accuracy_ci95)}`);
+    console.log(`Legacy cue DDA (1.2): ${formatPct(s.cue_only_dda_v1_2)}`);
+    console.log(`Review required: ${s.review_required} | Contradictions: ${s.contradictions} | Reviewer-confirmed: ${s.reviewer_confirmed}`);
+    console.log(`Guarded DDA (1.3):             ${formatPct(s.decisive_detail_accuracy)} (${s.dda_count})${formatCi(s.decisive_detail_accuracy_ci95)}`);
     if (s.small_sample_pilot) {
       console.log('Note: N < 30 pairs — treat as an illustrative calibration check rather than a statistical benchmark.');
     }
@@ -715,6 +461,7 @@ export function main(argv = process.argv.slice(2)) {
   let asJson = false;
   let goldPath = null;
   let predPath = null;
+  let reviews = [];
   const positional = [];
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -732,7 +479,7 @@ export function main(argv = process.argv.slice(2)) {
 
   let report;
   if (goldPath && predPath) {
-    report = scorePredictions(path.resolve(goldPath), path.resolve(predPath));
+    report = scorePredictions(path.resolve(goldPath), path.resolve(predPath), loadSchema(), reviews);
   } else {
     const samplesDir = path.join(REPO_ROOT, 'samples');
     const files =

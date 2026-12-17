@@ -2,6 +2,12 @@
 
 All notable changes to the **ACES Lens Method** (`aces-eval-rubrics`) are documented in this file.
 
+## [1.3.0] - 2026-12-18
+
+- Share portable receipt validation and batch checks with Workbench.
+- Separate schema validity, resolved pointers, structural coverage and guarded scoring.
+- Preserve the legacy cue metric and add intent checks, contradiction flags and reviewer decisions.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
