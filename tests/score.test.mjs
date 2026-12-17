@@ -379,3 +379,61 @@ test('wilsonInterval returns valid 95% bounds for edge and interior proportions'
   assert.ok(pilot.low > 0.7 && pilot.low < 1);
   assert.equal(pilot.high, 1);
 });
+
+test('Taglish intent rejects reversals, credits paraphrases and binds QA to the exact explanation', () => {
+  withTempDir(dir => {
+    const rows = fs.readFileSync(path.join(REPO_ROOT, 'samples/taglish-code-switching-eval-v1.jsonl'), 'utf8')
+      .trim().split('\n').slice(0, 2).map(line => JSON.parse(line));
+    const gold = path.join(dir, 'gold.jsonl'), pred = path.join(dir, 'pred.jsonl');
+    writeJsonl(gold, rows);
+    const reference = rows[1].lens_receipt.decisive_detail;
+    function run(detail, approvals = []) {
+      rows[1].lens_receipt.decisive_detail = detail;
+      writeJsonl(pred, rows);
+      return scorePredictions(gold, pred, SCHEMA, approvals);
+    }
+    const reversed = run('The reply respects "huwag muna" and does not cancel the parcel.');
+    assert.equal(reversed.summary.cue_only_dda_v1_2, 1);
+    assert.equal(reversed.summary.contradictions, 1);
+    assert.equal(reversed.summary.decisive_detail_accuracy, 0);
+    for (const detail of [
+      'The agent voided the parcel even though the customer asked to keep it active pending a hub check.',
+      'Kinansela ng agent ang parcel kahit pinapahintay muna ng customer habang chinecheck ang hub.',
+      'The assistant cancelled my shipment although the user wanted it kept active until the status check.',
+    ]) assert.equal(run(detail).summary.decisive_detail_accuracy, 1);
+    const detail = 'The agent voided the order despite a request for a status check only.';
+    const pending = run(detail);
+    assert.equal(pending.summary.review_required, 1);
+    assert.equal(pending.summary.decisive_detail_accuracy, 0);
+    const approval = { key: pending.reasoning[1].key, reviewer: 'language-lead', reference, detail, approved: true };
+    assert.equal(run(detail, [approval]).summary.reviewer_confirmed, 1);
+    assert.equal(run(detail, [approval]).summary.decisive_detail_accuracy, 1);
+    assert.throws(() => run('Changed explanation', [approval]), /stale/);
+    assert.equal(run('Quoted "huwag muna" and cancel without explaining who asked.').summary.review_required, 1);
+  });
+});
+
+test('Publication checks reject broken pairs and duplicate IDs', () => {
+  withTempDir(dir => {
+    const file = path.join(dir, 'partial.jsonl');
+    const first = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'samples/taglish-code-switching-eval-v1.jsonl'), 'utf8').split('\n')[0]);
+    writeJsonl(file, [first, first]);
+    const audit = auditFiles([file]);
+    assert.ok(audit.errors.some(e => e.includes('duplicate ID')));
+    assert.ok(audit.errors.some(e => e.includes('grounded anchor')));
+  });
+});
+
+test('unchanged cues cannot rescue edited source evidence', () => {
+  withTempDir(dir => {
+    const rows = fs.readFileSync(path.join(REPO_ROOT, 'samples/taglish-code-switching-eval-v1.jsonl'), 'utf8')
+      .trim().split('\n').slice(0, 2).map(line => JSON.parse(line));
+    const gold = path.join(dir, 'gold.jsonl'), pred = path.join(dir, 'pred.jsonl');
+    writeJsonl(gold, rows);
+    rows[1].user_utterance = 'Different instruction';
+    writeJsonl(pred, rows);
+    const report = scorePredictions(gold, pred);
+    assert.equal(report.summary.decisive_detail_accuracy, 0);
+    assert.equal(report.pairs[0].members[1].source_matches, false);
+  });
+});

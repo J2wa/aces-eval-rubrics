@@ -19,10 +19,22 @@ The **[ACES Lens Method](METHOD.md)** turns standard rubrics into auditable evid
 3. **Decisive Detail Pair** — two near-identical prompts or cases that differ in one material detail and require different verdicts. A reviewer—or an LLM-as-a-judge—passes only by getting **both verdicts right and satisfying the required separating cues in `decisive_detail`**.
 
 Both human pods and automated AI judges can be scored with [`scripts/score.mjs`](scripts/score.mjs):
-- **Verdict-Only Pair Accuracy vs. Cue-Verified Decisive Detail Accuracy (DDA):** Separates lucky label-only guesses from evaluations that identify the separating detail (reported with 95% Wilson confidence intervals; `N < 30` pairs are flagged as an illustrative calibration suite rather than a statistical benchmark).
+- **Verdict-Only Pair Accuracy vs. Guarded Decisive Detail Accuracy (DDA):** Separates lucky label-only guesses from evaluations that identify the separating detail (reported with 95% Wilson confidence intervals; `N < 30` pairs are flagged as an illustrative calibration suite rather than a statistical benchmark).
 - **Receipt Completeness (Structural Coverage):** Share of receipts validating strictly against `lens-receipt.schema.json` whose `evidence_refs` all resolve cleanly and rely **solely** on `observed` or `supplied` evidence (zero `unverified` or `inferred` dependencies).
 
 ---
+
+## Reviewing intent explanations in v1.3
+
+Use the published examples in [Workbench](https://workbench.acesintelligence.xyz/lens?example=taglish) or audit a local batch with `npm test`. To compare reviewer output, run the following command.
+
+```sh
+node scripts/score.mjs --gold gold.jsonl --pred candidate.jsonl --strict --json
+```
+
+The report retains the historical cue score under `cue_only_dda_v1_2`. Read the `reasoning` array for requested and detected actions, cues and decision status. For records with both intent fields, the scorer accepts the reference explanation and narrowly defined English or Filipino equivalents for the parcel cancellation case. It flags recognized contradictions and holds unfamiliar wording for language QA. Other domains retain cue matching. This is a deterministic check with limited coverage.
+
+To confirm a paraphrase, a trusted reviewer copies the corresponding `key`, `reference` and `detail` from the report into a separate JSONL file, adds `"approved": true` and their `reviewer` ID, then reruns the command with `--reviews approved.jsonl`. Keep the approvals under reviewer control, separate from model submissions. The CLI rejects stale or duplicate approvals. Approval cannot override a recognized contradiction, incorrect verdict or changed evidence. Pending items receive no pair credit. The strict exit code covers data validation errors. Inspect `review_required` and `contradictions` separately before release.
 
 ## Included Lenses, Schemas & Samples
 
@@ -53,7 +65,7 @@ npm test
 # Emit machine-readable JSON audit metrics (Receipt Completeness & Decisive Detail Pairs)
 node scripts/score.mjs --json
 
-# Score a human reviewer or LLM-judge prediction JSONL against gold for Verdict-Only vs. Cue-Verified DDA
+# Score a human reviewer or LLM-judge prediction JSONL against gold for Verdict-Only vs. Guarded DDA
 node scripts/score.mjs --strict --gold samples/vlm-chart-grounding.jsonl --pred path/to/predictions.jsonl
 ```
 

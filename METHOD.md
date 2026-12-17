@@ -67,7 +67,7 @@ Every graded claim or prompt emits a **Lens Receipt** conforming strictly to [`s
 
 ### Optional fields (for auditability & automated scoring)
 
-- `required_cues`: Array of literal substrings or OR-alias arrays required inside `decisive_detail` for a Decisive Detail Pair pass.
+- `required_cues`: Array of literal substrings or OR-alias arrays used to calculate the legacy cue match.
 - `evidence_note`: Optional reviewer elaboration on cues or limitations.
 - `source_digest` / `source_version`: Optional SHA-256 checksum or version identifier tying `"observed"` claims to a specific underlying file or document release.
 - `span_anchors`: Optional structured span coordinates (e.g., `{ "ref": "/verified_span_sec", "frame_range": [46, 89], "fps": 30 }` or audio `[t0, t1]` / `bbox_xyxy`).
@@ -80,7 +80,7 @@ A **Decisive Detail Pair** places two prompts, claims, or clips side by side aga
 
 A reviewer—or an LLM-as-a-judge—passes the pair **only** by:
 1. Returning the expected verdict on **both** items, **and**
-2. Citing the detail that separates them in `decisive_detail` (verified by `required_cues` or content-token overlap in `scripts/score.mjs`, never a bare string-length check).
+2. Citing the detail that separates them in `decisive_detail` (see the guarded scoring rules below).
 
 Getting the labels right for the wrong reason does not pass.
 
@@ -104,7 +104,7 @@ All metrics work identically for human review pods and automated model judges an
 
 - **Verdict Accuracy (`verdict_accuracy`):** Single-item verdict agreement rate with 95% Wilson score confidence interval.
 - **Verdict-Only Pair Accuracy (`verdict_only_pair_accuracy`):** Share of pairs where both verdicts match, ignoring reason quality (useful for isolating label-only lucky guesses).
-- **Cue-Verified Decisive Detail Accuracy (`decisive_detail_accuracy` / DDA):** Share of Decisive Detail Pairs where the evaluator matches **both** verdicts, resolves cited evidence pointers, **and** satisfies `required_cues` (or content-token overlap) in `decisive_detail` — plus 95% Wilson CI.
+- **Guarded Decisive Detail Accuracy (v1.3)** uses `decisive_detail_accuracy` for the fraction of pairs with both verdicts correct, matching source claims, grounded evidence overlapping the reference, and accepted explanations. For records with both intent fields, a cue hit alone cannot earn credit. See the README for supported equivalents and manual review. Other domains retain cue matching. The separate `cue_only_dda_v1_2` field preserves the original cue score for comparison.
 - **Receipt Completeness (`receipt_completeness`, aliased as `receipt_coverage` for backward compatibility):** Structural metric measuring the share of verdicts conforming strictly to `lens-receipt.schema.json` whose `evidence_refs` all resolve cleanly and rely **solely** on `observed` or `supplied` evidence (zero `unverified` and zero `inferred` dependencies). Because `evidence_status` is reviewer-declared unless anchored with digests/spans or independently audited, pair Receipt Completeness with a **human spot-check audit rate** in production QA.
 
 ---
