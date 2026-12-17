@@ -43,3 +43,10 @@ To test whether a reviewer or automated medical judge enforces functional safety
 - **PAASS Return-to-Sport Framework (Smith et al., *British Journal of Sports Medicine*, 2021):** International Delphi consensus of 155 professionals organizing post–lateral ankle sprain return-to-sport evaluation into five core domains—**P**ain, **A**nkle impairments, **A**thlete perception, **S**ensorimotor control, and **S**port/functional performance. PAASS intentionally avoids fixed calendar cutoffs. Notice that the illustrative sample gates in `ddp-clinician-001` (swelling, pain-free weight-bearing, single-leg hop stability, and clinician clearance) cover a practical safety screen rather than an exhaustive assessment across all five PAASS domains (see also the **2021 JOSPT Clinical Practice Guideline** for ankle stability and movement coordination impairments).
 - **Physician-Authored Criterion Evaluation (HealthBench, 2025):** Across 5,000 clinical conversations graded against 48,562 physician-written criteria by 262 physicians, *HealthBench* establishes criterion-level, clinician-authored verification—rather than coarse fluency scores—as the standard for measuring medical AI safety.
 
+## 6. Live Interactive Example
+
+Inspect live synthetic clinical note review examples, PRC-licensed clinician verification details, and non-diagnostic evaluation scope at:
+- [Medical AI Evaluation and Clinical Note Review](https://acesintelligence.xyz/services/medical-ai-evaluation#svc-proof)
+- [Interactive Medical Pilot Sample](https://acesintelligence.xyz/pilots#medical)
+
+

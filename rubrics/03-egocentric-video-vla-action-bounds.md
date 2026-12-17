@@ -41,3 +41,10 @@ To verify that a reviewer or temporal-grounding judge enforces the onset boundar
 - **Anchor (`aces-ego-001`):** Candidate span frames `[46, 89]` (`[1.533s, 2.967s]` at 30 fps) starts at purposeful reach onset frame 46 (`1.533s`), with contact at frame 51 (`1.700s`) and release at frame 89 (`2.967s`) → **`supported`**
 - **Contrast (`aces-ego-001b`):** AI draft span frames `[33, 102]` (`[1.100s, 3.400s]`) includes `0.433s` of idle pre-reach hover and `0.433s` of post-fold dwell → **`unsupported`**
 - **Decisive detail:** The Operator Lens schema defines `start_sec` as purposeful hand trajectory toward the target (frame 46 / `1.533s`), excluding idle hover (`1.100s–1.533s`) and post-release dwell (`2.967s–3.400s`).
+
+## 6. Live Interactive Example
+
+Watch the 30 fps first-person manipulation clips with frame-level reach/contact/release bounds (`frames 46, 51, 89`), wrist occlusion spans, and multi-workload JSONL at:
+- [Egocentric Video Data for Robotics and VLA](https://acesintelligence.xyz/services/egocentric-video-vla#svc-proof)
+- [Direct Sample JSONL Download (`egocentric-vla-sample-v1.jsonl`)](https://acesintelligence.xyz/datasets/egocentric-vla-sample-v1.jsonl)
+

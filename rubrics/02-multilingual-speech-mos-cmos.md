@@ -41,3 +41,10 @@ To test whether a reviewer or automated speech evaluator catches meaning inversi
 - **Anchor (`aces-speech-002a`):** Transcript retains *"Hindi ko naman ica-cancel, pa-reschedule lang sana to Friday."* (`intent: reschedule_delivery`) → **`supported`**
 - **Contrast (`aces-speech-002`):** ASR drops the Tagalog negation and outputs *"Okay I will cancel the order now."* (`intent: cancel_order`) → **`unsupported`**
 - **Decisive detail:** Dropping the Tagalog negation phrase *"Hindi ko naman"* flips customer intent from rescheduling to canceling the order.
+
+## 6. Live Interactive Example
+
+Listen to the live **Clip C vs Clip D** prosody comparison pair (`0:01.8` pause, `−1 CMOS`), MOS vs. CMOS selection guidance, and matching JSONL deliverable at:
+- [Speech AI Evaluation and MOS Testing — Playable Listening Pair](https://acesintelligence.xyz/services/speech-ai-evaluation#listening-pair)
+- [Interactive Speech Pilot Sample](https://acesintelligence.xyz/pilots#speech)
+

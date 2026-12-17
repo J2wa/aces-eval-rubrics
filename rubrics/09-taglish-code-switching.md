@@ -66,4 +66,15 @@ To prevent evaluators and LLM judges from passing fluent-sounding responses that
 
 - **`ddp-taglish-001` (`taglish-001a` vs. `taglish-001b`):** Minimal contrast around Tagalog negation **`"huwag muna"`** (*"do not cancel yet"*). Holding cancellation and checking status → **`supported`**; misreading the prompt as an immediate cancel confirmation → **`unsupported`**. Passing requires both verdicts and citing the `"huwag muna"` / cancellation cue in `decisive_detail`.
 - **`ddp-taglish-002` & `ddp-taglish-003`:** Contrast natural Taglish local-entity handling and morphological/register fidelity against silent constraint or morphology errors.
-- Remember when grading pairs with LLM-as-a-judge to **randomize anchor/contrast order** and **prohibit self-judging** ([Zheng et al., 2023](04-qa-disagreement-adjudication-checklist.md#4-literature-basis--methodological-safeguards)).
+- **Remember when grading pairs with LLM-as-a-judge to randomize anchor/contrast order and prohibit self-judging** ([Zheng et al., 2023](04-qa-disagreement-adjudication-checklist.md#4-literature-basis--methodological-safeguards)).
+
+---
+
+## 6. Live Examples & Citing This Rubric
+
+- **Research Study & Benchmark Note:** [Taglish Code-Switching Evaluation & Starter Sample](https://acesintelligence.xyz/research/taglish-code-switching-eval)
+- **Live Bilingual Correction (`negation_inversion`):** [Tagalog and Taglish AI Data Annotation — ACES Intelligence](https://acesintelligence.xyz/services/multilingual-sea-data#svc-proof)
+- **Direct Dataset Download (27 rows, MIT):** [`taglish-eval-sample-v1.jsonl`](https://acesintelligence.xyz/datasets/taglish-eval-sample-v1.jsonl)
+
+If you use this rubric, the 27-row Taglish sample, or our Filipino code-switching failure taxonomy in research or model benchmarks, please cite both the original Taglish study note (`https://acesintelligence.xyz/research/taglish-code-switching-eval`) and [`CITATION.cff`](../CITATION.cff), alongside the underlying Filipino NLP benchmarks (*Batayan*, Montalan et al., ACL 2025; *FilBench*, EMNLP 2025).
+

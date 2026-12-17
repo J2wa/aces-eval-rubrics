@@ -47,3 +47,9 @@ For a **Decisive Detail Pair (Listener Lens)**—originally introduced here as a
 References beginning with a slash are JSON Pointers into the same record. Array positions start at zero. Other references are stanza IDs. Update affected pointers when reordering arrays.
 
 The worked example uses the supplied track description, timestamps and lyric excerpts. Its sound and performance descriptions are illustrative and have not been independently checked against a recording, so audio-dependent fields are labeled `unverified` in `evidence_status`: review #1 (`"quiet breathy female vocals…"`) is therefore `partially_supported` (not `supported`), review #2 (`"drum and bass fast tempo…"`) is `unsupported` against supplied metadata, and review #3 (`"175 BPM…"`) is `insufficient_evidence`.
+
+## Live Interactive Example
+
+Inspect the interactive music section breakdown, timestamped cue map, Listener Lens search-fit audit, and matching JSONL deliverable at:
+- [Interactive Music Pilot Sample (`pilots#music`)](https://acesintelligence.xyz/pilots#music)
+

@@ -41,3 +41,10 @@ To test whether a reviewer or legal LLM judge traces cross-referenced carve-outs
 - **Hallucination auditing & jurisdiction scoping (Magesh et al., 2025):** In *Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools* (*Journal of Empirical Legal Studies*), empirical testing found that even leading commercial legal AI tools hallucinated on **more than 17%** of benchmark legal queries. This motivates Counsel Lens's strict fabricated-citation checks (`unsupported`), explicit clause pointers, and per-record `jurisdiction` tagging (`PH`, `US-DE`, etc.).
 - **Reasoning taxonomy alignment (LegalBench, Guha et al., NeurIPS 2023):** LegalBench organizes 162 legal evaluation tasks into six reasoning categories (*issue-spotting*, *rule-recall*, *rule-application*, *rule-conclusion*, *interpretation*, and *rhetorical understanding*). ACES Counsel Lens receipts operationalize fine-grained *rule-application* and *exception/carve-out interpretation* directly against supplied contract text.
 
+## 6. Live Interactive Example
+
+Inspect a fictional commercial SaaS MSA clause audit (`§ 9.1` / `§ 9.2(b)` / `§ 11.4`), omitted carve-out correction, and jurisdiction/reviewer scope at:
+- [Legal AI Evaluation and Contract Review QA](https://acesintelligence.xyz/services/legal-ai-evaluation#svc-proof)
+- [Interactive Legal Pilot Sample](https://acesintelligence.xyz/pilots#legal)
+
+

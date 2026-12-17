@@ -117,3 +117,21 @@ The ACES Lens Method builds on established research rather than claiming to inve
 - **Counterfactual receipts vs. Lens Receipts:** Our machine-checkable verdict receipts relate to evaluator-governance work such as Chen & Zhang (2026, *No Judgment Without a Reason: Counterfactual Receipts for Versioned AI Evaluators*, arXiv:2608.20938). To be precise about the distinction: their *judgment receipt* is a formal minimal-sufficient intervention set across versioned grounds, norms, and authority states in executable evaluators (where they also observed receipt recovery drop to ~54.8% under meaning-preserving input permutations—arguing for order-permuted pair controls alongside minimal pairs), whereas an **ACES Lens Receipt** is a practical, evidence-labeled verdict record anchored to multimodal artifacts.
 - **Inter-annotator & LLM-judge calibration:** Reporting chance-corrected human agreement ($\kappa$/$\alpha$) follows Artstein & Poesio (2008); randomized pair presentation to mitigate position/verbosity/self-enhancement bias in AI judges follows Zheng et al. (2023).
 - **Domain benchmarks & reporting standards:** Filipino/Taglish evaluation complements *Batayan* (Montalan et al., ACL 2025) and *FilBench* (EMNLP 2025); MOS reporting follows Kirkland et al. (2023) and ITU-T P.800; return-to-sport gates reference PAASS (BJSM 2021) alongside criterion-based clinical evaluation (*HealthBench*); legal hallucination and task checks reference Magesh et al. (2025) and *LegalBench* (NeurIPS 2023); multi-step agent policy-violation tracking aligns with *$\tau$-bench*.
+
+---
+
+## 6. Live Examples by Lens
+
+Inspect live annotated records, audio/video assets, and service rubrics across `acesintelligence.xyz`:
+
+| Lens | Live Service / Interactive Example |
+| --- | --- |
+| **Analyst Lens** | [Document OCR Annotation & VLM Evaluation](https://acesintelligence.xyz/services/vlm-evaluation#vlm-audit) · [Pilot Lab Image](https://acesintelligence.xyz/pilots#image) |
+| **Native Ear Lens (Speech)** | [Speech AI Evaluation & MOS Testing](https://acesintelligence.xyz/services/speech-ai-evaluation#listening-pair) · [Pilot Lab Speech](https://acesintelligence.xyz/pilots#speech) |
+| **Native Ear Lens (Taglish)** | [Tagalog & Taglish AI Data Annotation](https://acesintelligence.xyz/services/multilingual-sea-data#svc-proof) · [Taglish Benchmark Note](https://acesintelligence.xyz/research/taglish-code-switching-eval) |
+| **Operator Lens** | [Egocentric Video Data for Robotics & VLA](https://acesintelligence.xyz/services/egocentric-video-vla#svc-proof) |
+| **Listener Lens** | [Music Annotation Sample (`pilots#music`)](https://acesintelligence.xyz/pilots#music) |
+| **Clinician Lens** | [Medical AI Evaluation & Clinical Note Review](https://acesintelligence.xyz/services/medical-ai-evaluation#svc-proof) |
+| **Counsel Lens** | [Legal AI Evaluation & Contract Review QA](https://acesintelligence.xyz/services/legal-ai-evaluation#svc-proof) |
+| **Engineer Lens** | [The ACES Lens Method](https://acesintelligence.xyz/lens-method) |
+
