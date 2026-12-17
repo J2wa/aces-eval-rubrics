@@ -135,3 +135,14 @@ Inspect live annotated records, audio/video assets, and service rubrics across `
 | **Counsel Lens** | [Legal AI Evaluation & Contract Review QA](https://acesintelligence.xyz/services/legal-ai-evaluation#svc-proof) |
 | **Engineer Lens** | [The ACES Lens Method](https://acesintelligence.xyz/lens-method) |
 
+
+## Blind calibration and adjudication
+
+Use public examples for training. Store held-out prompts, evidence, reference decisions and analyst identities in a separate private project. Require two independent reviewers to submit a verdict, reason code, decisive detail and source reference. Hide the reference, peer rating and lead ruling from both raters. Route disagreement on either verdict or error type to a lead. Record a final evidence citation and any guideline change with its version. Start a separate round when a rule changes so earlier judgments remain reconstructible.
+
+The portable scorecard in `scripts/calibration.mjs` counts two-member pairs only after both cases have two ratings. It reports disagreements per double-rated case, errors by reference category, median active review time by condition and individual corrections against lead rulings. A run with fewer than 30 pairs in a domain is illustrative. A missing observation is reported as null.
+
+- **Audiovisual sync.** A music bed ending midway is insufficient for a timing deduction. Compare a visible event with its matching sound and cite both times. If either is unavailable, record the evidence gap.
+- **Speech localization.** Assess pronunciation and translation independently. A translated title may be wrong while the spoken words are pronounced correctly. Apply the project's accent tolerance and comment policy before asking for a note.
+- **Music.** Cite the audible passage or supplied provenance. A stylistic impression alone cannot establish a live recording date.
+- **Taglish.** Check the requested action against the action taken. Preserve the speaker, negation and scope of each request.

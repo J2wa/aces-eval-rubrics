@@ -106,3 +106,9 @@ Once inputs and rubric are accepted, ACES Intelligence commits to delivering a *
 ## License
 
 MIT License — free to use, adapt, and cite in commercial or academic AI pipelines with attribution to ACES Intelligence. See [`CITATION.cff`](CITATION.cff).
+
+### Private calibration report
+
+Import `scorecard(cases)` from `scripts/calibration.mjs` to calculate domain-level QA statistics. Each case supplies domain, optional pairId, gold, votes and an optional ruling. Votes contain verdict, errorType, seconds and guided. Never commit private cases here. See METHOD.md for denominators.
+
+The optional `pilotMetrics(events)` function accepts a normalized analytics export. Use one service code and opaque visitor ID per event. Map confirmed form successes to pilot_request_submitted with submission_id and positive numeric volume. Map opens, comparisons and evidence interactions to lens_sample_open, lens_compare and lens_evidence_open. A request click alone does not count as a submission. Keep the observation window and visitor ID scheme consistent across properties.
